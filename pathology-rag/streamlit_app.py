@@ -28,6 +28,7 @@ try:
         is_local_ollama_available,
         test_llm_connection,
     )
+    from pathrag.skill_harness import try_skill
 except ImportError as e:
     st.error(f"Ошибка импорта модулей Pathology RAG: {e}")
     st.stop()
@@ -668,6 +669,10 @@ def render_message(msg: dict) -> None:
     st.markdown(msg["content"])
     render_images(msg.get("images") or [])
 
+    if trace := msg.get("skill_trace"):
+        with st.expander("Трасса скилла и MCP"):
+            st.json(trace)
+
     citations = msg.get("citations") or []
     if citations:
         with st.expander(f"📚 Источники · {len(citations)}"):
@@ -725,25 +730,28 @@ if prompt_input:
         render_message(user_msg)
 
     with st.chat_message("assistant", avatar=_avatar("assistant")):
-        with st.spinner("Оркестрация в LangGraph (маршрутизация -> ретривер -> верификация -> генерация)..."):
-            use_llm_flag = selected_llm_key != "autonomous"
-            try:
-                result = ask_agent(
-                    prompt_input,
-                    mode=None if chosen_mode == "auto" else chosen_mode,
-                    llm_provider=selected_llm_key if use_llm_flag else None,
-                    llm_api_key=api_key_val,
-                    llm_endpoint=custom_endpoint,
-                    llm_model=custom_model_name,
-                    use_llm=use_llm_flag,
-                )
-            except Exception as err:
-                st.error(f"Ошибка при обработке запроса: {err}")
-                result = {
-                    "intent": "error",
-                    "final_answer": f"Произошла ошибка при обращении к модели: {err}. Попробуйте переключиться на «Автономный RAG-синтез» или проверить токен.",
-                    "disclaimer": "Справочно-образовательная система.",
-                }
+        with st.spinner("Обработка запроса…"):
+            result = try_skill(prompt_input)
+        if result is None:
+            with st.spinner("Оркестрация в LangGraph (маршрутизация -> ретривер -> верификация -> генерация)..."):
+                use_llm_flag = selected_llm_key != "autonomous"
+                try:
+                    result = ask_agent(
+                        prompt_input,
+                        mode=None if chosen_mode == "auto" else chosen_mode,
+                        llm_provider=selected_llm_key if use_llm_flag else None,
+                        llm_api_key=api_key_val,
+                        llm_endpoint=custom_endpoint,
+                        llm_model=custom_model_name,
+                        use_llm=use_llm_flag,
+                    )
+                except Exception as err:
+                    st.error(f"Ошибка при обработке запроса: {err}")
+                    result = {
+                        "intent": "error",
+                        "final_answer": f"Произошла ошибка при обращении к модели: {err}. Попробуйте переключиться на «Автономный RAG-синтез» или проверить токен.",
+                        "disclaimer": "Справочно-образовательная система.",
+                    }
 
         assistant_msg = {
             "role": "assistant",
@@ -753,6 +761,7 @@ if prompt_input:
             "citations": result.get("citations", []),
             "disclaimer": result.get("disclaimer", ""),
             "llm_used": result.get("llm_used"),
+            "skill_trace": result.get("skill_trace"),
         }
         render_message(assistant_msg)
         st.session_state.messages.append(assistant_msg)

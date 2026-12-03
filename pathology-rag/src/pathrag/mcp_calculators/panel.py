@@ -6,11 +6,12 @@ from .client import invoke
 from .network import invoke_network
 
 NAMES = {"nottingham": "Ноттингемская шкала · Nottingham Grade", "ki67": "Индекс Ki-67",
-         "h_score": "Гистохимическая оценка · H-score", "list_calculators": "Справочник методик"}
+         "h_score": "Гистохимическая оценка · H-score", "list_calculators": "Справочник методик",
+         "lookup_reference_row": "Строка учебного справочника"}
 NAMES.update({"gleason": "Рак простаты · Gleason", "fnclcc": "Саркомы · FNCLCC",
               "allred": "Рак молочной железы · Allred", "search_images": "Поиск микропрепаратов",
               "search_corpus": "Поиск по корпусу", "pubmed_search_articles": "Поиск статей · PubMed"})
-LABELS = {"query": "Поисковый запрос", "primary": "Первичный паттерн", "secondary": "Второй паттерн",
+LABELS = {"code": "Код строки", "query": "Поисковый запрос", "primary": "Первичный паттерн", "secondary": "Второй паттерн",
           "differentiation": "Дифференцировка", "necrosis": "Некроз", "intensity": "Интенсивность (баллы)",
           "proportion": "Доля окрашенных клеток (баллы)","tubules": "Образование трубочек", "nuclei": "Ядерный полиморфизм", "mitoses": "Митозы",
           "positive": "Положительные клетки", "total": "Всего оценено клеток",
@@ -109,7 +110,7 @@ def render():
                 data = json.loads(result["content"][0]["text"])
             except (IndexError, KeyError, ValueError):
                 data = result.get("content", [])
-        if name in ("list_calculators", "search_images", "search_corpus") or source == "PubMed":
+        if name in ("list_calculators", "lookup_reference_row", "search_images", "search_corpus") or source == "PubMed":
             st.json(data)
         else:
             if "grade" in data:

@@ -44,5 +44,26 @@ def list_calculators() -> dict:
     }
 
 
+REFERENCE_ROWS = {
+    "IHC-001": {
+        "code": "IHC-001",
+        "name": "Учебная карточка Ki-67",
+        "description": "Для упражнения используются число положительных и общее число подсчитанных клеток.",
+    },
+    "IHC-002": {
+        "code": "IHC-002",
+        "name": "Учебная карточка H-score",
+        "description": "В упражнении задаются доли клеток для четырёх категорий интенсивности.",
+    },
+}
+
+
+@server.tool()
+def lookup_reference_row(code: Annotated[str, Field(pattern=r"^IHC-[0-9]{3}$")]) -> dict:
+    """Найти точную строку локальной учебной таблицы по коду."""
+    row = REFERENCE_ROWS.get(code)
+    return {"found": row is not None, "code": code, "row": row}
+
+
 if __name__ == "__main__":
     server.run(transport="stdio")
