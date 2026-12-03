@@ -7,6 +7,7 @@ beautifulsoup4
 lxml
 pydantic
 pyyaml
+jsonschema
 httpx
 pillow
 pytest

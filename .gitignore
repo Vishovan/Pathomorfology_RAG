@@ -21,5 +21,7 @@ pathology-rag/.streamlit/secrets.toml
 # Data and artifacts
 data/processed/
 data/images/
+data/traces/
+pathology-rag/data/traces/
 .env
 .DS_Store

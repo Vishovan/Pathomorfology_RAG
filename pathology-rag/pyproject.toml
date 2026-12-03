@@ -13,6 +13,7 @@ dependencies = [
     "langchain-core",
     "httpx",
     "pyyaml",
+    "jsonschema",
     "pydantic",
     "pillow",
     "beautifulsoup4",
@@ -33,7 +34,7 @@ index = [
 ]
 ui = ["streamlit>=1.30.0", "fastapi", "uvicorn"]
 gigachat = ["gigachat"]
-dev = ["pytest", "ruff"]
+dev = ["pytest", "ruff", "skills-ref"]
 
 [tool.setuptools.packages.find]
 where = ["src"]

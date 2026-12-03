@@ -1,0 +1,31 @@
+# Политика прав доступа инструментов Agent Harness (allow / ask / deny)
+# allow — инструмент выполняется автоматически
+# ask   — цикл останавливается и ждёт подтверждения человека (Human-in-the-Loop)
+# deny  — инструмент запрещён, вызов отклоняется с записью в трассу
+
+default: deny
+
+tools:
+  # Локальный поиск и справочники
+  search_corpus: allow
+  search_images: allow
+  search_gost: allow
+
+  # Детерминированные медицинские калькуляторы
+  nottingham_calc: allow
+  ki67_calc: allow
+  gleason_calc: allow
+  allred_calc: allow
+
+  # Скиллы: просмотр каталога (Level 1) и чтение инструкций (Level 2) разрешены
+  skill_catalog: allow
+  read_skill: allow
+
+  # Выполнение кода из scripts/ скилла и внешние сетевые запросы требуют подтверждения человека
+  run_script: ask
+  search_pubmed: ask
+  read_external_text: ask
+
+  # Явно запрещённые опасные операции
+  shell_exec: deny
+  delete_file: deny

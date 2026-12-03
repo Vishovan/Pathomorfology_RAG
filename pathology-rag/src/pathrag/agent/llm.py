@@ -114,6 +114,25 @@ def is_local_ollama_available(endpoint: str | None = None) -> bool:
         return False
 
 
+def list_local_ollama_models(endpoint: str | None = None) -> list[str]:
+    """Возвращает установленные чат-модели Ollama (исключая embedding-модели)."""
+    try:
+        with httpx.Client(timeout=1.5) as client:
+            r = client.get(_server_base(_local_endpoint(endpoint)) + "/api/tags")
+        if r.status_code != 200:
+            return []
+        models = []
+        for m in r.json().get("models", []):
+            name = str(m.get("name") or "").strip()
+            if not name or "embed" in name.lower():
+                continue
+            models.append(name)
+        preferred = ["qwen2.5-coder:14b", "llama3.1:8b", "t-tech/T-pro-it-2.1:q4_K_M", "qwen2.5-coder:32b"]
+        return sorted(models, key=lambda n: (preferred.index(n) if n in preferred else 99, n))
+    except Exception:
+        return []
+
+
 # --------------------------------------------------------------------------- транспорт
 def _post_json(url: str, payload: dict[str, Any], headers: dict[str, str], timeout: float) -> httpx.Response:
     """Единственная точка HTTP-вызова (подменяется в тестах)."""
