@@ -1,0 +1,1260 @@
+{
+  "date": "2026-12-03",
+  "version": {
+    "git_head": "552d83ad240a355f4280dda218f3abc9883186ff",
+    "python": "3.12.16",
+    "httpx": "0.28.1",
+    "corpus_counts": {
+      "breast_cancer_ihc": 5,
+      "general_pathology": 5,
+      "journal_review": 1068,
+      "encyclopedia": 1092
+    },
+    "atlas_count": 8,
+    "duplicate_chunk_ids": {
+      "wikipedia_ru_Карцинома_0": 2,
+      "wikipedia_ru_Карцинома_1": 2,
+      "wikipedia_ru_Карцинома_2": 2,
+      "wikipedia_ru_Карцинома_3": 2,
+      "wikipedia_ru_Карцинома_4": 2,
+      "wikipedia_ru_Карцинома_5": 2,
+      "wikipedia_ru_Карцинома_6": 2,
+      "wikipedia_ru_Карцинома_7": 2,
+      "wikipedia_ru_Карцинома_8": 2,
+      "wikipedia_ru_Карцинома_9": 2,
+      "wikipedia_ru_Карцинома_10": 2,
+      "wikipedia_ru_Карцинома_11": 2,
+      "wikipedia_ru_Карцинома_12": 2,
+      "wikipedia_ru_Карцинома_13": 2
+    },
+    "sha256": {
+      "src/pathrag/knowledge/breast_cancer.json": "508d00eec056d6f864e13108e8852048717347a668fbfdb7182c4413e87c6454",
+      "src/pathrag/knowledge/general_pathology.json": "7151a219c5f508c093c6af4c5b9c32a3ee5759f592b39db3eceffe63ff07c16e",
+      "src/pathrag/knowledge/images_db.json": "ee55a710f90ed49ac1ba999bddc2620d97d2572101c94641b2813f0556d11c05",
+      "src/pathrag/knowledge/corpus/europepmc_ccby.jsonl": "835f6a36792a03877cc4efa4a76cc384b2f76cd005ee79d9b51fe5fcec75a5dc",
+      "src/pathrag/knowledge/corpus/wikipedia_en.jsonl": "84192a7e1d3eb2785796507b756fec40a010f218403055da35573aca3c6724d8",
+      "src/pathrag/knowledge/corpus/wikipedia_ru.jsonl": "9d7099eea645d7aef484a41f0ac41682b520a6924c327ee6215cf82bd0cb7f69"
+    }
+  },
+  "splits": {
+    "dev": {
+      "fixture_sha256": "ab46bbc62aa661c874c6103bda11c5e87ed272bd1e3e3b617f348da7ce1920ea",
+      "summary": {
+        "text": {
+          "cases": 15,
+          "passed": 1,
+          "scored": 1,
+          "expected_empty": {
+            "passed": 1,
+            "total": 1
+          },
+          "ranked": 14,
+          "mrr_at_4": 0.9285714285714286,
+          "recall_at_4": 0.8571428571428571
+        },
+        "atlas": {
+          "cases": 10,
+          "passed": 6,
+          "scored": 10,
+          "expected_empty": {
+            "passed": 1,
+            "total": 4
+          },
+          "missing_feature_cases": [
+            "atlas-her2-inline",
+            "atlas-pneumonia-inline-empty"
+          ]
+        },
+        "pubmed": {
+          "cases": 5,
+          "passed": 3,
+          "scored": 5,
+          "expected_empty": {
+            "passed": 1,
+            "total": 1
+          },
+          "missing_feature_cases": [
+            "pubmed-her2-abstract",
+            "pubmed-digital-natural"
+          ]
+        },
+        "pubmed_mcp": {
+          "cases": 1,
+          "passed": 1,
+          "scored": 1
+        },
+        "citations": {
+          "cases": 3,
+          "passed": 3,
+          "scored": 3
+        },
+        "compound": {
+          "cases": 3,
+          "passed": 0,
+          "scored": 3,
+          "missing_feature_cases": [
+            "multi-pneumonia",
+            "multi-her2",
+            "multi-steatosis"
+          ]
+        }
+      },
+      "qdrant": {
+        "hybrid": {
+          "status": "unavailable",
+          "collection": "pathology_text",
+          "error": "ResponseHandlingException"
+        },
+        "atlas_qdrant": {
+          "status": "unavailable",
+          "collection": "pathology_images",
+          "error": "ResponseHandlingException"
+        }
+      },
+      "cases": {
+        "text-her2-1": {
+          "actual_ids": [
+            "rmzh_her2_scoring",
+            "rmzh_ki67_evaluation",
+            "rmzh_nottingham_grading",
+            "rmzh_er_pr_evaluation"
+          ],
+          "expected_empty": false,
+          "matched": [
+            "rmzh_her2_scoring"
+          ],
+          "rr_at_4": 1.0,
+          "recall_at_4": 1.0
+        },
+        "text-her2-2": {
+          "actual_ids": [
+            "rmzh_her2_scoring",
+            "rmzh_er_pr_evaluation",
+            "rmzh_nottingham_grading",
+            "rmzh_ki67_evaluation"
+          ],
+          "expected_empty": false,
+          "matched": [
+            "rmzh_her2_scoring"
+          ],
+          "rr_at_4": 1.0,
+          "recall_at_4": 1.0
+        },
+        "text-her2-3": {
+          "actual_ids": [
+            "rmzh_her2_scoring",
+            "rmzh_er_pr_evaluation",
+            "rmzh_nottingham_grading",
+            "rmzh_ki67_evaluation"
+          ],
+          "expected_empty": false,
+          "matched": [
+            "rmzh_her2_scoring"
+          ],
+          "rr_at_4": 1.0,
+          "recall_at_4": 1.0
+        },
+        "text-her2-4": {
+          "actual_ids": [
+            "europepmc_ccby_Automated Tumour Recognition and Digital Pathology Scoring Unravels New Role for PD-L1 in Predicting Good Outcome in ER-/HER2+ Breast Cancer._23",
+            "europepmc_ccby_Automated Tumour Recognition and Digital Pathology Scoring Unravels New Role for PD-L1 in Predicting Good Outcome in ER-/HER2+ Breast Cancer._0",
+            "europepmc_ccby_Automated Tumour Recognition and Digital Pathology Scoring Unravels New Role for PD-L1 in Predicting Good Outcome in ER-/HER2+ Breast Cancer._4",
+            "europepmc_ccby_Automated Tumour Recognition and Digital Pathology Scoring Unravels New Role for PD-L1 in Predicting Good Outcome in ER-/HER2+ Breast Cancer._28"
+          ],
+          "expected_empty": false,
+          "matched": [],
+          "rr_at_4": 0.0,
+          "recall_at_4": 0.0
+        },
+        "text-her2-5": {
+          "actual_ids": [
+            "rmzh_her2_scoring",
+            "rmzh_er_pr_evaluation",
+            "rmzh_nottingham_grading",
+            "rmzh_histologic_subtypes"
+          ],
+          "expected_empty": false,
+          "matched": [
+            "rmzh_her2_scoring"
+          ],
+          "rr_at_4": 1.0,
+          "recall_at_4": 0.5
+        },
+        "text-pneumonia-1": {
+          "actual_ids": [
+            "croupous_pneumonia",
+            "wikipedia_ru_Пневмония_8",
+            "wikipedia_ru_Пневмония_9",
+            "wikipedia_ru_Пневмония_10"
+          ],
+          "expected_empty": false,
+          "matched": [
+            "croupous_pneumonia",
+            "wikipedia_ru_Пневмония_8"
+          ],
+          "rr_at_4": 1.0,
+          "recall_at_4": 1.0
+        },
+        "text-pneumonia-2": {
+          "actual_ids": [
+            "croupous_pneumonia",
+            "wikipedia_ru_Пневмония_8",
+            "wikipedia_ru_Пневмония_2",
+            "wikipedia_ru_Пневмония_7"
+          ],
+          "expected_empty": false,
+          "matched": [
+            "croupous_pneumonia",
+            "wikipedia_ru_Пневмония_8"
+          ],
+          "rr_at_4": 1.0,
+          "recall_at_4": 1.0
+        },
+        "text-pneumonia-3": {
+          "actual_ids": [
+            "croupous_pneumonia",
+            "wikipedia_en_Granuloma_3",
+            "europepmc_ccby_Diagnostic Accuracy of p16 Immunohistochemistry as a Marker of High-Risk HPV in Invasive Laryngeal Squamous Cell Carcinoma: A Systematic Review._8",
+            "wikipedia_ru_Пневмония_2"
+          ],
+          "expected_empty": false,
+          "matched": [
+            "croupous_pneumonia"
+          ],
+          "rr_at_4": 1.0,
+          "recall_at_4": 0.5
+        },
+        "text-steatosis-1": {
+          "actual_ids": [
+            "liver_steatosis",
+            "wikipedia_ru_Стеатоз печени_0",
+            "wikipedia_ru_Стеатоз печени_1",
+            "wikipedia_ru_Стеатоз печени_2"
+          ],
+          "expected_empty": false,
+          "matched": [
+            "liver_steatosis"
+          ],
+          "rr_at_4": 1.0,
+          "recall_at_4": 1.0
+        },
+        "text-steatosis-2": {
+          "actual_ids": [
+            "liver_steatosis",
+            "wikipedia_ru_Стеатоз печени_2",
+            "wikipedia_ru_Стеатоз печени_3",
+            "wikipedia_ru_Цирроз печени_2"
+          ],
+          "expected_empty": false,
+          "matched": [
+            "liver_steatosis"
+          ],
+          "rr_at_4": 1.0,
+          "recall_at_4": 1.0
+        },
+        "text-necrosis-1": {
+          "actual_ids": [
+            "wikipedia_ru_Некроз_9",
+            "wikipedia_ru_Некроз_3",
+            "wikipedia_ru_Некроз_10",
+            "wikipedia_ru_Некроз_2"
+          ],
+          "expected_empty": false,
+          "matched": [
+            "wikipedia_ru_Некроз_9"
+          ],
+          "rr_at_4": 1.0,
+          "recall_at_4": 1.0
+        },
+        "text-necrosis-2": {
+          "actual_ids": [
+            "wikipedia_ru_Некроз_9",
+            "wikipedia_ru_Некроз_3",
+            "wikipedia_ru_Некроз_10",
+            "wikipedia_ru_Некроз_2"
+          ],
+          "expected_empty": false,
+          "matched": [
+            "wikipedia_ru_Некроз_9"
+          ],
+          "rr_at_4": 1.0,
+          "recall_at_4": 1.0
+        },
+        "text-nottingham-1": {
+          "actual_ids": [
+            "rmzh_nottingham_grading",
+            "rmzh_er_pr_evaluation",
+            "rmzh_her2_scoring",
+            "rmzh_ki67_evaluation"
+          ],
+          "expected_empty": false,
+          "matched": [
+            "rmzh_nottingham_grading"
+          ],
+          "rr_at_4": 1.0,
+          "recall_at_4": 1.0
+        },
+        "text-nottingham-2": {
+          "actual_ids": [
+            "rmzh_nottingham_grading",
+            "rmzh_er_pr_evaluation",
+            "rmzh_her2_scoring",
+            "rmzh_ki67_evaluation"
+          ],
+          "expected_empty": false,
+          "matched": [
+            "rmzh_nottingham_grading"
+          ],
+          "rr_at_4": 1.0,
+          "recall_at_4": 1.0
+        },
+        "text-unmatched-text-1": {
+          "actual_ids": [],
+          "expected_empty": true,
+          "status": "pass"
+        },
+        "atlas-pneumonia": {
+          "actual_ids": [
+            "img_pneumonia_gray_hepatization"
+          ],
+          "applied_filters": {
+            "stain": "H&E",
+            "organ": "Легкие",
+            "magnification": "200x"
+          },
+          "metadata_ok": true,
+          "expected_empty": false,
+          "status": "pass",
+          "missing_feature": false
+        },
+        "atlas-steatosis-a": {
+          "actual_ids": [
+            "img_liver_steatosis_he"
+          ],
+          "applied_filters": {},
+          "metadata_ok": true,
+          "expected_empty": false,
+          "status": "pass",
+          "missing_feature": false
+        },
+        "atlas-steatosis-b": {
+          "actual_ids": [
+            "img_liver_steatosis_he"
+          ],
+          "applied_filters": {},
+          "metadata_ok": true,
+          "expected_empty": false,
+          "status": "pass",
+          "missing_feature": false
+        },
+        "atlas-her2-filter": {
+          "actual_ids": [
+            "img_brca_her2_3plus"
+          ],
+          "applied_filters": {
+            "stain": "ИГХ",
+            "magnification": "400x"
+          },
+          "metadata_ok": true,
+          "expected_empty": false,
+          "status": "pass",
+          "missing_feature": false
+        },
+        "atlas-her2-inline": {
+          "actual_ids": [
+            "img_brca_her2_3plus",
+            "img_brca_her2_fish"
+          ],
+          "applied_filters": {
+            "stain": null,
+            "magnification": null
+          },
+          "metadata_ok": false,
+          "expected_empty": false,
+          "status": "fail",
+          "missing_feature": true
+        },
+        "atlas-gastric-empty": {
+          "actual_ids": [
+            "img_brca_her2_3plus",
+            "img_brca_nst_he"
+          ],
+          "applied_filters": {},
+          "metadata_ok": true,
+          "expected_empty": true,
+          "status": "fail",
+          "missing_feature": false
+        },
+        "atlas-pneumonia-filter-empty": {
+          "actual_ids": [],
+          "applied_filters": {
+            "stain": "FISH"
+          },
+          "metadata_ok": true,
+          "expected_empty": true,
+          "status": "pass",
+          "missing_feature": false
+        },
+        "atlas-pneumonia-inline-empty": {
+          "actual_ids": [
+            "img_pneumonia_gray_hepatization"
+          ],
+          "applied_filters": {
+            "stain": null
+          },
+          "metadata_ok": false,
+          "expected_empty": true,
+          "status": "fail",
+          "missing_feature": true
+        },
+        "atlas-hepatitis-empty": {
+          "actual_ids": [
+            "img_liver_steatosis_he"
+          ],
+          "applied_filters": {},
+          "metadata_ok": true,
+          "expected_empty": true,
+          "status": "fail",
+          "missing_feature": false
+        },
+        "atlas-her2-fish-filter": {
+          "actual_ids": [
+            "img_brca_her2_fish"
+          ],
+          "applied_filters": {
+            "stain": "FISH",
+            "magnification": "1000x"
+          },
+          "metadata_ok": true,
+          "expected_empty": false,
+          "status": "pass",
+          "missing_feature": false
+        },
+        "pubmed-her2-order": {
+          "actual_pmids": [
+            "99000002",
+            "99000001"
+          ],
+          "actual_abstracts": {
+            "99000002": null,
+            "99000001": null
+          },
+          "requests": [
+            {
+              "endpoint": "esearch.fcgi",
+              "params": {
+                "db": "pubmed",
+                "term": "HER2 breast cancer immunohistochemistry",
+                "retmax": "3",
+                "retmode": "json",
+                "sort": "relevance"
+              }
+            },
+            {
+              "endpoint": "esummary.fcgi",
+              "params": {
+                "db": "pubmed",
+                "id": "99000002,99000001",
+                "retmode": "json"
+              }
+            }
+          ],
+          "expected_empty": false,
+          "simulated_upstream_error": false,
+          "missing_feature": false,
+          "status": "pass"
+        },
+        "pubmed-her2-abstract": {
+          "actual_pmids": [
+            "99000001"
+          ],
+          "actual_abstracts": {
+            "99000001": null
+          },
+          "requests": [
+            {
+              "endpoint": "esearch.fcgi",
+              "params": {
+                "db": "pubmed",
+                "term": "HER2 breast cancer HER2-low",
+                "retmax": "3",
+                "retmode": "json",
+                "sort": "relevance"
+              }
+            },
+            {
+              "endpoint": "esummary.fcgi",
+              "params": {
+                "db": "pubmed",
+                "id": "99000001",
+                "retmode": "json"
+              }
+            }
+          ],
+          "expected_empty": false,
+          "simulated_upstream_error": false,
+          "missing_feature": true,
+          "status": "fail"
+        },
+        "pubmed-digital-explicit": {
+          "actual_pmids": [
+            "99000003"
+          ],
+          "actual_abstracts": {
+            "99000003": null
+          },
+          "requests": [
+            {
+              "endpoint": "esearch.fcgi",
+              "params": {
+                "db": "pubmed",
+                "term": "digital pathology AND (2023/01/01:2025/12/31[dp]) AND review[pt]",
+                "retmax": "2",
+                "retmode": "json",
+                "sort": "relevance"
+              }
+            },
+            {
+              "endpoint": "esummary.fcgi",
+              "params": {
+                "db": "pubmed",
+                "id": "99000003",
+                "retmode": "json"
+              }
+            }
+          ],
+          "expected_empty": false,
+          "simulated_upstream_error": false,
+          "missing_feature": false,
+          "status": "pass"
+        },
+        "pubmed-digital-natural": {
+          "actual_pmids": [],
+          "actual_abstracts": {},
+          "requests": [
+            {
+              "endpoint": "esearch.fcgi",
+              "params": {
+                "db": "pubmed",
+                "term": "Найди до двух обзоров по digital pathology за 2023–2025 годы",
+                "retmax": "2",
+                "retmode": "json",
+                "sort": "relevance"
+              }
+            }
+          ],
+          "expected_empty": false,
+          "simulated_upstream_error": false,
+          "missing_feature": true,
+          "status": "fail"
+        },
+        "pubmed-no-hit": {
+          "actual_pmids": [],
+          "actual_abstracts": {},
+          "requests": [
+            {
+              "endpoint": "esearch.fcgi",
+              "params": {
+                "db": "pubmed",
+                "term": "pathrag-synthetic-no-hit",
+                "retmax": "3",
+                "retmode": "json",
+                "sort": "relevance"
+              }
+            }
+          ],
+          "expected_empty": true,
+          "simulated_upstream_error": false,
+          "missing_feature": false,
+          "status": "pass"
+        },
+        "mcp-digital": {
+          "actual": [
+            {
+              "pmid": "99000003",
+              "abstract": "Synthetic review of digital pathology."
+            }
+          ],
+          "calls": [
+            "initialize",
+            "notifications/initialized",
+            "tools/call",
+            "DELETE"
+          ],
+          "error": null,
+          "status": "pass"
+        },
+        "cite-pneumonia": {
+          "actual": [
+            {
+              "source": "Струков А.И., Серов В.В. «Патологическая анатомия» (учебник), Robbins and Cotran «Pathologic Basis of Disease» (10th ed.), hist.ysmu.ru, path-anatomy.ru",
+              "title": "Крупозная пневмония (долевая, плевропневмония): стадии и микроморфология",
+              "reference": "Струков А.И., Серов В.В. Патологическая анатомия, Глава 14 «Болезни органов дыхания», стр. 342-348"
+            }
+          ],
+          "status": "pass"
+        },
+        "cite-her2": {
+          "actual": [
+            {
+              "source": "Клинические рекомендации Минздрава РФ «Рак молочной железы» (2024), Руководство ASCO/CAP (2018/2023), ВОЗ Классификация опухолей молочной железы (WHO Blue Books 5th ed.)",
+              "title": "Оценка HER2-статуса при раке молочной железы (ИГХ и ISH / FISH)",
+              "reference": "Клин. рек. МЗ РФ, раздел 1.4; ASCO/CAP 2018/2023 update, стр. 14-22"
+            }
+          ],
+          "status": "pass"
+        },
+        "cite-who": {
+          "actual": [
+            {
+              "source": "The 2019 WHO classification of tumours of the digestive system (, 2020)",
+              "title": "The 2019 WHO classification of tumours of the digestive system.",
+              "reference": "CC BY · https://europepmc.org/article/PMC/PMC7003895"
+            }
+          ],
+          "status": "pass"
+        },
+        "multi-pneumonia": {
+          "intent": "image_search",
+          "nodes": [
+            "route",
+            "image_search",
+            "generate_answer"
+          ],
+          "actual_ids": {
+            "text": [],
+            "atlas": [
+              "img_pneumonia_gray_hepatization"
+            ],
+            "pubmed": []
+          },
+          "branch_pass": {
+            "text": false,
+            "atlas": true
+          },
+          "expected_empty_branches": [],
+          "missing_requested_nodes": [
+            "text"
+          ],
+          "status": "fail"
+        },
+        "multi-her2": {
+          "intent": "literature_search",
+          "nodes": [
+            "route",
+            "literature_search",
+            "generate_answer"
+          ],
+          "actual_ids": {
+            "text": [],
+            "atlas": [],
+            "pubmed": [
+              "99000002",
+              "99000001"
+            ]
+          },
+          "branch_pass": {
+            "text": false,
+            "pubmed": true
+          },
+          "expected_empty_branches": [],
+          "missing_requested_nodes": [
+            "text"
+          ],
+          "status": "fail"
+        },
+        "multi-steatosis": {
+          "intent": "image_search",
+          "nodes": [
+            "route",
+            "image_search",
+            "generate_answer"
+          ],
+          "actual_ids": {
+            "text": [],
+            "atlas": [
+              "img_liver_steatosis_he"
+            ],
+            "pubmed": []
+          },
+          "branch_pass": {
+            "atlas": true,
+            "pubmed": false
+          },
+          "expected_empty_branches": [],
+          "missing_requested_nodes": [
+            "pubmed"
+          ],
+          "status": "fail"
+        }
+      }
+    },
+    "holdout": {
+      "fixture_sha256": "1b3f738d45cc39735b6975f52575a02ed4afa1ecb756b683b6901087287cd15f",
+      "summary": {
+        "text": {
+          "cases": 12,
+          "ranked": 12,
+          "mrr_at_4": 0.6944444444444444,
+          "recall_at_4": 0.6388888888888888
+        },
+        "atlas": {
+          "cases": 7,
+          "passed": 3,
+          "scored": 7,
+          "expected_empty": {
+            "passed": 0,
+            "total": 2
+          },
+          "missing_feature_cases": [
+            "atlas-atherosclerosis-inline-empty",
+            "atlas-breast-he"
+          ]
+        },
+        "pubmed": {
+          "cases": 5,
+          "passed": 3,
+          "scored": 5,
+          "expected_empty": {
+            "passed": 1,
+            "total": 1
+          },
+          "missing_feature_cases": [
+            "pubmed-ki67-abstract",
+            "pubmed-amyloid-natural"
+          ]
+        },
+        "pubmed_mcp": {
+          "cases": 1,
+          "passed": 1,
+          "scored": 1
+        },
+        "citations": {
+          "cases": 3,
+          "passed": 3,
+          "scored": 3
+        },
+        "compound": {
+          "cases": 3,
+          "passed": 0,
+          "scored": 3,
+          "missing_feature_cases": [
+            "multi-ki67",
+            "multi-thrombosis",
+            "multi-amyloid"
+          ]
+        }
+      },
+      "qdrant": {
+        "hybrid": {
+          "status": "unavailable",
+          "collection": "pathology_text",
+          "error": "ResponseHandlingException"
+        },
+        "atlas_qdrant": {
+          "status": "unavailable",
+          "collection": "pathology_images",
+          "error": "ResponseHandlingException"
+        }
+      },
+      "cases": {
+        "text-ki67-1": {
+          "actual_ids": [
+            "rmzh_ki67_evaluation",
+            "rmzh_nottingham_grading",
+            "rmzh_er_pr_evaluation",
+            "rmzh_histologic_subtypes"
+          ],
+          "expected_empty": false,
+          "matched": [
+            "rmzh_ki67_evaluation"
+          ],
+          "rr_at_4": 1.0,
+          "recall_at_4": 1.0
+        },
+        "text-ki67-2": {
+          "actual_ids": [
+            "rmzh_ki67_evaluation",
+            "rmzh_her2_scoring",
+            "rmzh_er_pr_evaluation",
+            "rmzh_nottingham_grading"
+          ],
+          "expected_empty": false,
+          "matched": [
+            "rmzh_ki67_evaluation"
+          ],
+          "rr_at_4": 1.0,
+          "recall_at_4": 1.0
+        },
+        "text-atherosclerosis-1": {
+          "actual_ids": [
+            "wikipedia_ru_Атеросклероз_6",
+            "atherosclerosis",
+            "wikipedia_ru_Атеросклероз_4",
+            "wikipedia_ru_Атеросклероз_10"
+          ],
+          "expected_empty": false,
+          "matched": [
+            "wikipedia_ru_Атеросклероз_6",
+            "atherosclerosis"
+          ],
+          "rr_at_4": 1.0,
+          "recall_at_4": 0.6666666666666666
+        },
+        "text-atherosclerosis-2": {
+          "actual_ids": [
+            "wikipedia_ru_Атеросклероз_6",
+            "atherosclerosis",
+            "wikipedia_ru_Атеросклероз_8",
+            "wikipedia_ru_Атеросклероз_4"
+          ],
+          "expected_empty": false,
+          "matched": [
+            "wikipedia_ru_Атеросклероз_6",
+            "atherosclerosis",
+            "wikipedia_ru_Атеросклероз_8"
+          ],
+          "rr_at_4": 1.0,
+          "recall_at_4": 1.0
+        },
+        "text-amyloid-1": {
+          "actual_ids": [
+            "wikipedia_en_Amyloidosis_8",
+            "wikipedia_en_Amyloidosis_6",
+            "wikipedia_en_Histopathology_4",
+            "wikipedia_en_Amyloidosis_10"
+          ],
+          "expected_empty": false,
+          "matched": [
+            "wikipedia_en_Amyloidosis_8"
+          ],
+          "rr_at_4": 1.0,
+          "recall_at_4": 1.0
+        },
+        "text-amyloid-2": {
+          "actual_ids": [
+            "wikipedia_ru_Патологическая анатомия_24",
+            "liver_steatosis",
+            "wikipedia_ru_Окраска гематоксилином и эозином_0",
+            "wikipedia_ru_Окраска гематоксилином и эозином_1"
+          ],
+          "expected_empty": false,
+          "matched": [],
+          "rr_at_4": 0.0,
+          "recall_at_4": 0.0
+        },
+        "text-thrombosis-1": {
+          "actual_ids": [
+            "wikipedia_ru_Тромбоз_0",
+            "wikipedia_ru_Тромбоз_2",
+            "wikipedia_ru_Тромбоз_1",
+            "wikipedia_ru_Тромбоз_4"
+          ],
+          "expected_empty": false,
+          "matched": [
+            "wikipedia_ru_Тромбоз_1"
+          ],
+          "rr_at_4": 0.3333333333333333,
+          "recall_at_4": 0.5
+        },
+        "text-thrombosis-2": {
+          "actual_ids": [
+            "wikipedia_ru_Тромбоз_0",
+            "wikipedia_ru_Тромбоз_2",
+            "wikipedia_ru_Тромбоз_4",
+            "atherosclerosis"
+          ],
+          "expected_empty": false,
+          "matched": [],
+          "rr_at_4": 0.0,
+          "recall_at_4": 0.0
+        },
+        "text-apoptosis-1": {
+          "actual_ids": [
+            "wikipedia_ru_Апоптоз_12",
+            "wikipedia_ru_Апоптоз_5",
+            "wikipedia_ru_Апоптоз_22",
+            "wikipedia_ru_Апоптоз_40"
+          ],
+          "expected_empty": false,
+          "matched": [
+            "wikipedia_ru_Апоптоз_5"
+          ],
+          "rr_at_4": 0.5,
+          "recall_at_4": 0.25
+        },
+        "text-apoptosis-2": {
+          "actual_ids": [
+            "wikipedia_ru_Апоптоз_5",
+            "wikipedia_ru_Апоптоз_8",
+            "wikipedia_ru_Апоптоз_15",
+            "wikipedia_ru_Апоптоз_21"
+          ],
+          "expected_empty": false,
+          "matched": [
+            "wikipedia_ru_Апоптоз_5"
+          ],
+          "rr_at_4": 1.0,
+          "recall_at_4": 0.25
+        },
+        "text-er-pr-1": {
+          "actual_ids": [
+            "rmzh_her2_scoring",
+            "rmzh_er_pr_evaluation",
+            "rmzh_nottingham_grading",
+            "rmzh_histologic_subtypes"
+          ],
+          "expected_empty": false,
+          "matched": [
+            "rmzh_er_pr_evaluation"
+          ],
+          "rr_at_4": 0.5,
+          "recall_at_4": 1.0
+        },
+        "text-er-pr-2": {
+          "actual_ids": [
+            "rmzh_er_pr_evaluation",
+            "rmzh_ki67_evaluation",
+            "rmzh_nottingham_grading",
+            "rmzh_her2_scoring"
+          ],
+          "expected_empty": false,
+          "matched": [
+            "rmzh_er_pr_evaluation"
+          ],
+          "rr_at_4": 1.0,
+          "recall_at_4": 1.0
+        },
+        "atlas-ki67": {
+          "actual_ids": [
+            "img_brca_ki67_high"
+          ],
+          "applied_filters": {
+            "organ": "Молочная железа",
+            "stain": "ИГХ"
+          },
+          "metadata_ok": true,
+          "expected_empty": false,
+          "status": "pass",
+          "missing_feature": false
+        },
+        "atlas-atherosclerosis-a": {
+          "actual_ids": [
+            "img_atherosclerosis_plaque"
+          ],
+          "applied_filters": {},
+          "metadata_ok": true,
+          "expected_empty": false,
+          "status": "pass",
+          "missing_feature": false
+        },
+        "atlas-atherosclerosis-b": {
+          "actual_ids": [
+            "img_atherosclerosis_plaque",
+            "img_brca_nst_he"
+          ],
+          "applied_filters": {},
+          "metadata_ok": true,
+          "expected_empty": false,
+          "status": "fail",
+          "missing_feature": false
+        },
+        "atlas-ecadherin": {
+          "actual_ids": [
+            "img_brca_ecadherin"
+          ],
+          "applied_filters": {
+            "stain": "E-cadherin",
+            "magnification": "400x"
+          },
+          "metadata_ok": true,
+          "expected_empty": false,
+          "status": "pass",
+          "missing_feature": false
+        },
+        "atlas-amyloid-empty": {
+          "actual_ids": [
+            "img_liver_steatosis_he"
+          ],
+          "applied_filters": {},
+          "metadata_ok": true,
+          "expected_empty": true,
+          "status": "fail",
+          "missing_feature": false
+        },
+        "atlas-atherosclerosis-inline-empty": {
+          "actual_ids": [
+            "img_atherosclerosis_plaque"
+          ],
+          "applied_filters": {
+            "magnification": null
+          },
+          "metadata_ok": false,
+          "expected_empty": true,
+          "status": "fail",
+          "missing_feature": true
+        },
+        "atlas-breast-he": {
+          "actual_ids": [
+            "img_brca_nst_he",
+            "img_brca_her2_3plus",
+            "img_brca_ki67_high",
+            "img_brca_ecadherin"
+          ],
+          "applied_filters": {
+            "stain": null,
+            "magnification": null
+          },
+          "metadata_ok": false,
+          "expected_empty": false,
+          "status": "fail",
+          "missing_feature": true
+        },
+        "pubmed-ki67-abstract": {
+          "actual_pmids": [
+            "99000004"
+          ],
+          "actual_abstracts": {
+            "99000004": null
+          },
+          "requests": [
+            {
+              "endpoint": "esearch.fcgi",
+              "params": {
+                "db": "pubmed",
+                "term": "Ki-67 breast cancer scoring",
+                "retmax": "3",
+                "retmode": "json",
+                "sort": "relevance"
+              }
+            },
+            {
+              "endpoint": "esummary.fcgi",
+              "params": {
+                "db": "pubmed",
+                "id": "99000004",
+                "retmode": "json"
+              }
+            }
+          ],
+          "expected_empty": false,
+          "simulated_upstream_error": false,
+          "missing_feature": true,
+          "status": "fail"
+        },
+        "pubmed-amyloid": {
+          "actual_pmids": [
+            "99000005"
+          ],
+          "actual_abstracts": {
+            "99000005": null
+          },
+          "requests": [
+            {
+              "endpoint": "esearch.fcgi",
+              "params": {
+                "db": "pubmed",
+                "term": "amyloidosis Congo red AND english[lang]",
+                "retmax": "1",
+                "retmode": "json",
+                "sort": "relevance"
+              }
+            },
+            {
+              "endpoint": "esummary.fcgi",
+              "params": {
+                "db": "pubmed",
+                "id": "99000005",
+                "retmode": "json"
+              }
+            }
+          ],
+          "expected_empty": false,
+          "simulated_upstream_error": false,
+          "missing_feature": false,
+          "status": "pass"
+        },
+        "pubmed-amyloid-natural": {
+          "actual_pmids": [],
+          "actual_abstracts": {},
+          "requests": [
+            {
+              "endpoint": "esearch.fcgi",
+              "params": {
+                "db": "pubmed",
+                "term": "Найди статью об окраске конго красным при амилоидозе на английском",
+                "retmax": "1",
+                "retmode": "json",
+                "sort": "relevance"
+              }
+            }
+          ],
+          "expected_empty": false,
+          "simulated_upstream_error": false,
+          "missing_feature": true,
+          "status": "fail"
+        },
+        "pubmed-thrombosis-failure": {
+          "actual_pmids": [],
+          "actual_abstracts": {},
+          "requests": [
+            {
+              "endpoint": "esearch.fcgi",
+              "params": {
+                "db": "pubmed",
+                "term": "Virchow triad endothelial injury",
+                "retmax": "3",
+                "retmode": "json",
+                "sort": "relevance"
+              }
+            }
+          ],
+          "expected_empty": false,
+          "simulated_upstream_error": true,
+          "missing_feature": false,
+          "status": "pass"
+        },
+        "pubmed-holdout-no-hit": {
+          "actual_pmids": [],
+          "actual_abstracts": {},
+          "requests": [
+            {
+              "endpoint": "esearch.fcgi",
+              "params": {
+                "db": "pubmed",
+                "term": "pathrag-synthetic-unknown",
+                "retmax": "3",
+                "retmode": "json",
+                "sort": "relevance"
+              }
+            }
+          ],
+          "expected_empty": true,
+          "simulated_upstream_error": false,
+          "missing_feature": false,
+          "status": "pass"
+        },
+        "mcp-amyloid": {
+          "actual": [
+            {
+              "pmid": "99000005",
+              "abstract": "Synthetic abstract about Congo red."
+            }
+          ],
+          "calls": [
+            "initialize",
+            "notifications/initialized",
+            "tools/call",
+            "DELETE"
+          ],
+          "error": null,
+          "status": "pass"
+        },
+        "cite-amyloid": {
+          "actual": [
+            {
+              "source": "Wikipedia (en): Amyloidosis",
+              "title": "Amyloidosis",
+              "reference": "CC BY-SA 4.0 · https://en.wikipedia.org/wiki/Amyloidosis"
+            }
+          ],
+          "status": "pass"
+        },
+        "cite-atherosclerosis": {
+          "actual": [
+            {
+              "source": "Струков А.И., Серов В.В. «Патологическая анатомия» (учебник), Robbins and Cotran «Pathologic Basis of Disease» (10th ed.), hist.ysmu.ru, path-anatomy.ru",
+              "title": "Атеросклероз: патогенез, стадии морфогенеза сосудистых изменений",
+              "reference": "Струков А.И., Серов В.В. Патологическая анатомия, Глава 11 «Болезни сердечно-сосудистой системы», стр. 268-279"
+            }
+          ],
+          "status": "pass"
+        },
+        "cite-er-pr": {
+          "actual": [
+            {
+              "source": "Клинические рекомендации Минздрава РФ «Рак молочной железы» (2024), Руководство ASCO/CAP (2018/2023), ВОЗ Классификация опухолей молочной железы (WHO Blue Books 5th ed.)",
+              "title": "Оценка рецепторов эстрогена (ER) и прогестерона (PR)",
+              "reference": "Клинические рекомендации RUSSCO 2023; Allred DC et al., Mod Pathol, стр. 8-15"
+            }
+          ],
+          "status": "pass"
+        },
+        "multi-ki67": {
+          "intent": "image_search",
+          "nodes": [
+            "route",
+            "image_search",
+            "generate_answer"
+          ],
+          "actual_ids": {
+            "text": [],
+            "atlas": [
+              "img_brca_ki67_high"
+            ],
+            "pubmed": []
+          },
+          "branch_pass": {
+            "text": false,
+            "atlas": true
+          },
+          "expected_empty_branches": [],
+          "missing_requested_nodes": [
+            "text"
+          ],
+          "status": "fail"
+        },
+        "multi-thrombosis": {
+          "intent": "literature_search",
+          "nodes": [
+            "route",
+            "literature_search",
+            "generate_answer"
+          ],
+          "actual_ids": {
+            "text": [],
+            "atlas": [],
+            "pubmed": [
+              "99000007"
+            ]
+          },
+          "branch_pass": {
+            "text": false,
+            "pubmed": true
+          },
+          "expected_empty_branches": [],
+          "missing_requested_nodes": [
+            "text"
+          ],
+          "status": "fail"
+        },
+        "multi-amyloid": {
+          "intent": "image_search",
+          "nodes": [
+            "route",
+            "image_search",
+            "generate_answer"
+          ],
+          "actual_ids": {
+            "text": [],
+            "atlas": [
+              "img_brca_her2_fish"
+            ],
+            "pubmed": []
+          },
+          "branch_pass": {
+            "text": false,
+            "atlas": false
+          },
+          "expected_empty_branches": [
+            "atlas"
+          ],
+          "missing_requested_nodes": [
+            "text"
+          ],
+          "status": "fail"
+        }
+      }
+    }
+  }
+}

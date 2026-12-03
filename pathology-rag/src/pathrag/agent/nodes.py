@@ -6,10 +6,13 @@ from ..retrieval.external_search import search_arxiv, search_pubmed, search_web
 from ..retrieval.hybrid_retriever import retrieve
 from ..retrieval.image_retriever import search_pathology_images
 from ..retrieval.legal_kb import get_medical_device_boundary_info, search_gost_standards
+from ..retrieval.pubmed_query import parse_pubmed_query
 from ..text import tokens
 from . import prompts
+from .citations import excerpt, material_citation
 from .llm import generate_with_llm
 from .prompts import LEGAL_DISCLAIMER, MED_DISCLAIMER  # noqa: F401  (реэкспорт для обратной совместимости)
+from .pubmed_agent import run_pubmed_agent
 from .router import route_intent
 from .state import AgentState
 
@@ -68,10 +71,22 @@ def legal_consultant_node(state: AgentState) -> dict[str, Any]:
 def literature_search_node(state: AgentState) -> dict[str, Any]:
     """Узел поиска во внешних научных источниках (PubMed, arXiv, Web)."""
     query = state.get("query", "")
+    filters = state.get("pubmed_filters") or {}
+    pm_results = search_pubmed(query, max_results=3, **filters)
+    _, start, end, kind = parse_pubmed_query(query)
+    if filters or start or end or kind or any(tag in query.lower() for tag in ("[dp]", "[pdat]", "[pt]")):
+        return {"literature_results": pm_results, "web_results": []}
     return {
-        "literature_results": search_pubmed(query, max_results=3) + search_arxiv(query, max_results=2),
+        "literature_results": pm_results + search_arxiv(query, max_results=2),
         "web_results": search_web(query, max_results=2),
     }
+
+
+def pubmed_agent_node(state: AgentState) -> dict[str, Any]:
+    result = run_pubmed_agent(state) if _llm_enabled(state) else {}
+    if result:
+        return result
+    return {"literature_results": search_pubmed(state["query"], max_results=3, **(state.get("pubmed_filters") or {}))}
 
 
 # ============================================================================ генерация
@@ -108,10 +123,6 @@ def _answer_legal(state: AgentState) -> dict[str, Any]:
     query = state.get("query", "")
     standards = state.get("legal_results", [])
     boundary = state.get("legal_boundary") or get_medical_device_boundary_info()
-    citations = [
-        {"source": s.get("gost", "ГОСТ"), "title": s.get("title", ""), "reference": "Каталог Росстандарта"}
-        for s in standards[:5]
-    ]
     result = _with_fallback(
         state,
         prompts.legal_prompt(query, standards[:6], boundary),
@@ -119,6 +130,12 @@ def _answer_legal(state: AgentState) -> dict[str, Any]:
         prompts.legal_fallback(query, standards[:5], boundary),
         "Автономный нормативный синтез",
     )
+    used = standards[:6] if result["is_llm_generated"] else standards[:5]
+    citations = [
+        {"source": s.get("gost", "ГОСТ"), "title": s.get("title", ""), "reference": "Каталог Росстандарта",
+         "snippet": excerpt(s.get("summary") or "")}
+        for s in used
+    ]
     return {**result, "citations": citations, "disclaimer": LEGAL_DISCLAIMER}
 
 
@@ -129,6 +146,8 @@ def _answer_images(state: AgentState) -> dict[str, Any]:
             "source": img.get("source_name") or img.get("source_id", ""),
             "title": img.get("title", "Микропрепарат"),
             "reference": f"Увеличение {img.get('magnification', '')}, окраска {img.get('stain', '')}",
+            "snippet": excerpt(img.get("caption") or ""),
+            "url": img.get("wsi_url") or img.get("page_url") or img.get("image_url") or "",
         }
         for img in images
     ]
@@ -155,24 +174,27 @@ def _answer_conversational(state: AgentState) -> dict[str, Any]:
 def _answer_pathology(state: AgentState) -> dict[str, Any]:
     query = state.get("query", "")
     docs = state.get("retrieved_docs", [])[:4]
-    lit = state.get("literature_results", [])[:3]
+    lit = state.get("literature_results", [])
     web = state.get("web_results", [])[:2]
+    if state.get("needs_external_search") and (lit or web):
+        docs = []
 
-    citations = [
-        {"source": d.get("source", ""), "title": d.get("title", ""), "reference": d.get("page_reference", "")}
-        for d in docs
-    ]
-    prompt = (
-        prompts.clinical_prompt_from_docs(query, docs) if docs
-        else prompts.clinical_prompt_from_external(query, lit, web)
-    )
-    result = _with_fallback(
-        state,
-        prompt,
-        prompts.CLINICAL_SYSTEM,
-        prompts.clinical_fallback(query, docs[:3], lit, web),
-        "Автономный RAG-экстрактор (офлайн)",
-    )
+    external = [*lit, *web]
+    fallback_docs = docs[:3]
+    if answer := state.get("pubmed_agent_answer"):
+        result = {"final_answer": answer, "llm_used": state.get("pubmed_agent_model"), "is_llm_generated": True}
+        used = lit
+    else:
+        prompt = (
+            prompts.clinical_prompt_from_docs(query, docs) if docs
+            else prompts.clinical_prompt_from_external(query, lit, web)
+        )
+        result = _with_fallback(
+            state, prompt, prompts.CLINICAL_SYSTEM,
+            prompts.clinical_fallback(query, fallback_docs, lit, web), "Автономный RAG-экстрактор (офлайн)",
+        )
+        used = (docs or external) if result["is_llm_generated"] else [*fallback_docs, *external]
+    citations = [material_citation(material) for material in used]
     return {**result, "citations": citations, "disclaimer": MED_DISCLAIMER}
 
 

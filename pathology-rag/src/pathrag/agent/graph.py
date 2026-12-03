@@ -9,6 +9,7 @@ from .nodes import (
     image_search_node,
     legal_consultant_node,
     literature_search_node,
+    pubmed_agent_node,
     retrieve_pathology_node,
     route_node,
 )
@@ -20,6 +21,7 @@ _INTENT_TO_NODE = {
     "image_search": "image_search",
     "legal_gost": "legal_consultant",
     "literature_search": "literature_search",
+    "pubmed_agent": "pubmed_agent",
     "conversational": "generate_answer",
 }
 
@@ -47,6 +49,7 @@ def build_pathology_graph():
     workflow.add_node("image_search", image_search_node)
     workflow.add_node("legal_consultant", legal_consultant_node)
     workflow.add_node("literature_search", literature_search_node)
+    workflow.add_node("pubmed_agent", pubmed_agent_node)
     workflow.add_node("generate_answer", generate_answer_node)
 
     # Установка точки входа
@@ -74,6 +77,7 @@ def build_pathology_graph():
 
     # Переходы к генератору ответа
     workflow.add_edge("literature_search", "generate_answer")
+    workflow.add_edge("pubmed_agent", "generate_answer")
     workflow.add_edge("image_search", "generate_answer")
     workflow.add_edge("legal_consultant", "generate_answer")
 
@@ -95,6 +99,7 @@ def ask_agent(
     llm_endpoint: str | None = None,
     llm_model: str | None = None,
     use_llm: bool | None = None,
+    pubmed_filters: dict[str, str] | None = None,
 ) -> dict[str, Any]:
     """Удобная функция запуска агента для одного запроса."""
     initial_state: AgentState = {
@@ -105,5 +110,6 @@ def ask_agent(
         "llm_endpoint": llm_endpoint,
         "llm_model": llm_model,
         "use_llm": use_llm,
+        "pubmed_filters": pubmed_filters,
     }
     return pathology_agent.invoke(initial_state)

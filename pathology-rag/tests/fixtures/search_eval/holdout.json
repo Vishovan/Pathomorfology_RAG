@@ -1,0 +1,475 @@
+[
+  {
+    "id": "text-ki67-1",
+    "group": "ki67",
+    "block": "text",
+    "query": "Как считают индекс пролиферации Ki-67 при РМЖ?",
+    "function": "retrieve",
+    "expected": {
+      "relevant": {
+        "rmzh_ki67_evaluation": "Объясняет подсчёт окрашенных ядер, область подсчёта и представление результата."
+      },
+      "filters": {
+        "organ": "Молочная железа"
+      }
+    }
+  },
+  {
+    "id": "text-ki67-2",
+    "group": "ki67",
+    "block": "text",
+    "query": "Как считают индекс пролиферации Ki67 при раке молочной железы?",
+    "function": "retrieve",
+    "expected": {
+      "relevant": {
+        "rmzh_ki67_evaluation": "Объясняет подсчёт окрашенных ядер, область подсчёта и представление результата."
+      },
+      "filters": {
+        "organ": "Молочная железа"
+      }
+    }
+  },
+  {
+    "id": "text-atherosclerosis-1",
+    "group": "atherosclerosis",
+    "block": "text",
+    "query": "Когда образуются пенистые клетки при атеросклерозе?",
+    "function": "retrieve",
+    "expected": {
+      "relevant": {
+        "atherosclerosis": "Связывает накопление пенистых макрофагов со стадией липоидоза.",
+        "wikipedia_ru_Атеросклероз_6": "Описывает превращение накопивших липиды макрофагов в ксантомные клетки.",
+        "wikipedia_ru_Атеросклероз_8": "Указывает накопление ксантомных клеток на стадии липидного пятна."
+      },
+      "filters": {}
+    }
+  },
+  {
+    "id": "text-atherosclerosis-2",
+    "group": "atherosclerosis",
+    "block": "text",
+    "query": "Когда образуются ксантомные клетки при атеросклерозе?",
+    "function": "retrieve",
+    "expected": {
+      "relevant": {
+        "atherosclerosis": "Связывает накопление пенистых макрофагов со стадией липоидоза.",
+        "wikipedia_ru_Атеросклероз_6": "Описывает превращение накопивших липиды макрофагов в ксантомные клетки.",
+        "wikipedia_ru_Атеросклероз_8": "Указывает накопление ксантомных клеток на стадии липидного пятна."
+      },
+      "filters": {}
+    }
+  },
+  {
+    "id": "text-amyloid-1",
+    "group": "amyloid",
+    "block": "text",
+    "query": "What color is amyloid after Congo red staining in polarized light?",
+    "function": "retrieve",
+    "expected": {
+      "relevant": {
+        "wikipedia_en_Amyloidosis_8": "Называет яблочно-зелёный цвет при окраске Congo red в поляризованном свете."
+      },
+      "filters": {}
+    }
+  },
+  {
+    "id": "text-amyloid-2",
+    "group": "amyloid",
+    "block": "text",
+    "query": "Какого цвета амилоид в поляризованном свете после окраски конго красным?",
+    "function": "retrieve",
+    "expected": {
+      "relevant": {
+        "wikipedia_en_Amyloidosis_8": "Называет яблочно-зелёный цвет при окраске Congo red в поляризованном свете."
+      },
+      "filters": {}
+    }
+  },
+  {
+    "id": "text-thrombosis-1",
+    "group": "thrombosis",
+    "block": "text",
+    "query": "Какие три фактора включает триада Вирхова при тромбозе?",
+    "function": "retrieve",
+    "expected": {
+      "relevant": {
+        "wikipedia_ru_Тромбоз_1": "Содержит список всех трёх факторов: гиперкоагуляция, повреждение стенки, нарушение кровотока.",
+        "wikipedia_en_Thrombosis_6": "Прямо связывает все три фактора с триадой Вирхова."
+      },
+      "filters": {}
+    }
+  },
+  {
+    "id": "text-thrombosis-2",
+    "group": "thrombosis",
+    "block": "text",
+    "query": "Назовите три компонента триады Вирхова в патогенезе тромбозов",
+    "function": "retrieve",
+    "expected": {
+      "relevant": {
+        "wikipedia_ru_Тромбоз_1": "Содержит список всех трёх факторов: гиперкоагуляция, повреждение стенки, нарушение кровотока.",
+        "wikipedia_en_Thrombosis_6": "Прямо связывает все три фактора с триадой Вирхова."
+      },
+      "filters": {}
+    }
+  },
+  {
+    "id": "text-apoptosis-1",
+    "group": "apoptosis",
+    "block": "text",
+    "query": "Каковы два основных пути запуска апоптоза у человека?",
+    "function": "retrieve",
+    "expected": {
+      "relevant": {
+        "wikipedia_ru_Апоптоз_5": "Прямо называет рецепторный и митохондриальный пути.",
+        "wikipedia_ru_Апоптоз_11": "Называет оба основных пути вместе с ролью апоптосомы.",
+        "wikipedia_en_Apoptosis_1": "Прямо называет внутренний и внешний пути и описывает их различие.",
+        "wikipedia_ru_Апоптоз_20": "Называет рецепторный и митохондриальный пути и описывает связующую роль Bid."
+      },
+      "filters": {}
+    }
+  },
+  {
+    "id": "text-apoptosis-2",
+    "group": "apoptosis",
+    "block": "text",
+    "query": "Какие два сигнальных пути инициируют апоптоз в клетках человека?",
+    "function": "retrieve",
+    "expected": {
+      "relevant": {
+        "wikipedia_ru_Апоптоз_5": "Прямо называет рецепторный и митохондриальный пути.",
+        "wikipedia_ru_Апоптоз_11": "Называет оба основных пути вместе с ролью апоптосомы.",
+        "wikipedia_en_Apoptosis_1": "Прямо называет внутренний и внешний пути и описывает их различие.",
+        "wikipedia_ru_Апоптоз_20": "Называет рецепторный и митохондриальный пути и описывает связующую роль Bid."
+      },
+      "filters": {}
+    }
+  },
+  {
+    "id": "text-er-pr-1",
+    "group": "er-pr",
+    "block": "text",
+    "query": "Какой порог ИГХ-позитивности ER и PR при раке молочной железы?",
+    "function": "retrieve",
+    "expected": {
+      "relevant": {
+        "rmzh_er_pr_evaluation": "Даёт порог ≥ 1% окрашенных опухолевых ядер для ER/PR."
+      },
+      "filters": {
+        "organ": "Молочная железа"
+      }
+    }
+  },
+  {
+    "id": "text-er-pr-2",
+    "group": "er-pr",
+    "block": "text",
+    "query": "С какого процента окрашенных ядер ER и PR считают положительными при РМЖ?",
+    "function": "retrieve",
+    "expected": {
+      "relevant": {
+        "rmzh_er_pr_evaluation": "Даёт порог ≥ 1% окрашенных опухолевых ядер для ER/PR."
+      },
+      "filters": {
+        "organ": "Молочная железа"
+      }
+    }
+  },
+  {
+    "id": "atlas-ki67",
+    "group": "ki67",
+    "block": "atlas",
+    "query": "Покажи Ki-67 с высокой пролиферацией",
+    "function": "search_pathology_images",
+    "expected": {
+      "ids": [
+        "img_brca_ki67_high"
+      ],
+      "filters": {
+        "organ": "Молочная железа",
+        "stain": "ИГХ"
+      },
+      "filter_origin": "kwargs"
+    }
+  },
+  {
+    "id": "atlas-atherosclerosis-a",
+    "group": "atherosclerosis",
+    "block": "atlas",
+    "query": "Атеросклеротическая бляшка аорты",
+    "function": "search_pathology_images",
+    "expected": {
+      "ids": [
+        "img_atherosclerosis_plaque"
+      ],
+      "filters": {},
+      "filter_origin": "kwargs"
+    }
+  },
+  {
+    "id": "atlas-atherosclerosis-b",
+    "group": "atherosclerosis",
+    "block": "atlas",
+    "query": "Фиброзная бляшка аорты при атеросклерозе",
+    "function": "search_pathology_images",
+    "expected": {
+      "ids": [
+        "img_atherosclerosis_plaque"
+      ],
+      "filters": {},
+      "filter_origin": "kwargs"
+    }
+  },
+  {
+    "id": "atlas-ecadherin",
+    "group": "ecadherin",
+    "block": "atlas",
+    "query": "Покажи E-cadherin при дольковой карциноме",
+    "function": "search_pathology_images",
+    "expected": {
+      "ids": [
+        "img_brca_ecadherin"
+      ],
+      "filters": {
+        "stain": "E-cadherin",
+        "magnification": "400x"
+      },
+      "filter_origin": "kwargs"
+    }
+  },
+  {
+    "id": "atlas-amyloid-empty",
+    "group": "amyloid",
+    "block": "atlas",
+    "query": "Покажи микрофото амилоидоза печени",
+    "function": "search_pathology_images",
+    "expected": {
+      "ids": [],
+      "filters": {},
+      "filter_origin": "kwargs"
+    }
+  },
+  {
+    "id": "atlas-atherosclerosis-inline-empty",
+    "group": "atherosclerosis",
+    "block": "atlas",
+    "query": "Покажи бляшку аорты при атеросклерозе, увеличение 400x",
+    "function": "image_search_node",
+    "expected": {
+      "ids": [],
+      "filters": {
+        "magnification": "400x"
+      },
+      "filter_origin": "query"
+    }
+  },
+  {
+    "id": "atlas-breast-he",
+    "group": "breast-he",
+    "block": "atlas",
+    "query": "Покажи инвазивную карциному молочной железы NST, H&E, 200x",
+    "function": "image_search_node",
+    "expected": {
+      "ids": [
+        "img_brca_nst_he"
+      ],
+      "filters": {
+        "stain": "H&E",
+        "magnification": "200x"
+      },
+      "filter_origin": "query"
+    }
+  },
+  {
+    "id": "pubmed-ki67-abstract",
+    "group": "ki67",
+    "block": "pubmed",
+    "query": "Ki-67 breast cancer scoring",
+    "function": "search_pubmed",
+    "expected": {
+      "pmids": [
+        "99000004"
+      ],
+      "abstracts": {
+        "99000004": "Synthetic abstract for Ki-67 scoring."
+      },
+      "term": "Ki-67 breast cancer scoring",
+      "max_results": 3,
+      "outcome": "ok"
+    }
+  },
+  {
+    "id": "pubmed-amyloid",
+    "group": "amyloid",
+    "block": "pubmed",
+    "query": "amyloidosis Congo red AND english[lang]",
+    "function": "search_pubmed",
+    "expected": {
+      "pmids": [
+        "99000005"
+      ],
+      "abstracts": {},
+      "term": "amyloidosis Congo red AND english[lang]",
+      "max_results": 1,
+      "outcome": "ok"
+    }
+  },
+  {
+    "id": "pubmed-amyloid-natural",
+    "group": "amyloid",
+    "block": "pubmed",
+    "query": "Найди статью об окраске конго красным при амилоидозе на английском",
+    "function": "search_pubmed",
+    "expected": {
+      "pmids": [
+        "99000005"
+      ],
+      "abstracts": {},
+      "term": "amyloidosis Congo red AND english[lang]",
+      "max_results": 1,
+      "outcome": "ok"
+    }
+  },
+  {
+    "id": "pubmed-thrombosis-failure",
+    "group": "thrombosis",
+    "block": "pubmed",
+    "query": "Virchow triad endothelial injury",
+    "function": "search_pubmed",
+    "expected": {
+      "pmids": [],
+      "abstracts": {},
+      "term": "Virchow triad endothelial injury",
+      "max_results": 3,
+      "outcome": "upstream_503"
+    }
+  },
+  {
+    "id": "pubmed-holdout-no-hit",
+    "group": "pub-hold-empty",
+    "block": "pubmed",
+    "query": "pathrag-synthetic-unknown",
+    "function": "search_pubmed",
+    "expected": {
+      "pmids": [],
+      "abstracts": {},
+      "term": "pathrag-synthetic-unknown",
+      "max_results": 3,
+      "outcome": "ok"
+    }
+  },
+  {
+    "id": "mcp-amyloid",
+    "group": "amyloid",
+    "block": "pubmed_mcp",
+    "query": "amyloidosis Congo red AND english[lang]",
+    "function": "invoke_network",
+    "expected": {
+      "pmids": [
+        "99000005"
+      ],
+      "abstracts": {
+        "99000005": "Synthetic abstract about Congo red."
+      },
+      "filters": [
+        "english[lang]"
+      ],
+      "wire": "sse"
+    }
+  },
+  {
+    "id": "cite-amyloid",
+    "group": "amyloid",
+    "block": "citations",
+    "query": "Дай ссылку на статью с описанием окраски конго красным",
+    "function": "generate_answer_node",
+    "expected": {
+      "chunk_id": "wikipedia_en_Amyloidosis_8",
+      "source": "Wikipedia (en): Amyloidosis",
+      "url": "https://en.wikipedia.org/wiki/Amyloidosis"
+    }
+  },
+  {
+    "id": "cite-atherosclerosis",
+    "group": "atherosclerosis",
+    "block": "citations",
+    "query": "Где в учебнике описаны стадии атеросклероза?",
+    "function": "generate_answer_node",
+    "expected": {
+      "chunk_id": "atherosclerosis",
+      "source": "Струков А.И., Серов В.В. «Патологическая анатомия» (учебник), Robbins and Cotran «Pathologic Basis of Disease» (10th ed.), hist.ysmu.ru, path-anatomy.ru",
+      "page": "Струков А.И., Серов В.В. Патологическая анатомия, Глава 11 «Болезни сердечно-сосудистой системы», стр. 268-279"
+    }
+  },
+  {
+    "id": "cite-er-pr",
+    "group": "er-pr",
+    "block": "citations",
+    "query": "Дай ссылку на раздел корпуса про ER и PR",
+    "function": "generate_answer_node",
+    "expected": {
+      "chunk_id": "rmzh_er_pr_evaluation",
+      "source": "Клинические рекомендации Минздрава РФ «Рак молочной железы» (2024), Руководство ASCO/CAP (2018/2023), ВОЗ Классификация опухолей молочной железы (WHO Blue Books 5th ed.)",
+      "page": "Клинические рекомендации RUSSCO 2023; Allred DC et al., Mod Pathol, стр. 8-15"
+    }
+  },
+  {
+    "id": "cite-no-supported-source",
+    "group": "citation-unmatched-holdout",
+    "block": "citations",
+    "query": "Укажи источник для вымышленного термина вироксандел",
+    "function": "generate_answer_node",
+    "expected": {
+      "chunk_id": null
+    }
+  },
+  {
+    "id": "multi-ki67",
+    "group": "ki67",
+    "block": "compound",
+    "query": "Объясни подсчёт индекса Ki-67 при РМЖ и покажи микропрепарат с высокой пролиферацией",
+    "function": "pathology_agent.stream",
+    "expected": {
+      "branches": {
+        "text": [
+          "rmzh_ki67_evaluation"
+        ],
+        "atlas": [
+          "img_brca_ki67_high"
+        ]
+      }
+    }
+  },
+  {
+    "id": "multi-thrombosis",
+    "group": "thrombosis",
+    "block": "compound",
+    "query": "Какие факторы входят в триаду Вирхова при тромбозе? Добавь статьи из PubMed",
+    "function": "pathology_agent.stream",
+    "expected": {
+      "branches": {
+        "text": [
+          "wikipedia_ru_Тромбоз_1"
+        ],
+        "pubmed": [
+          "99000007"
+        ]
+      }
+    }
+  },
+  {
+    "id": "multi-amyloid",
+    "group": "amyloid",
+    "block": "compound",
+    "query": "Какого цвета амилоид после окраски конго красным в поляризованном свете? Покажи микрофото",
+    "function": "pathology_agent.stream",
+    "expected": {
+      "branches": {
+        "text": [
+          "wikipedia_en_Amyloidosis_8"
+        ],
+        "atlas": []
+      }
+    }
+  }
+]

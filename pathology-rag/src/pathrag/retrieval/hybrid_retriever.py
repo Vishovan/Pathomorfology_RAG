@@ -71,6 +71,8 @@ def _load_knowledge_corpus() -> list[dict[str, Any]]:
                         "text": row.get("text", ""),
                         "source": meta.get("book_title") or chunk_file.stem,
                         "page_reference": f"стр. {meta.get('page_start', '-')}",
+                        **{key: meta[key] for key in ("section_path", "page_start", "page_end", "url", "doi", "pmid")
+                           if meta.get(key)},
                         "category": "textbook_chunk",
                     })
             except Exception as e:
@@ -93,6 +95,7 @@ def _load_knowledge_corpus() -> list[dict[str, Any]]:
                         "page_reference": f"{meta.get('license', '')} · {meta.get('url', '')}".strip(" ·"),
                         "url": meta.get("url"),
                         "license": meta.get("license"),
+                        **{key: meta[key] for key in ("doi", "pmid") if meta.get(key)},
                         "category": meta.get("source_type", "open_corpus"),
                     })
             except Exception as e:
@@ -104,6 +107,11 @@ def _load_knowledge_corpus() -> list[dict[str, Any]]:
 @lru_cache(maxsize=1)
 def _corpus() -> list[dict[str, Any]]:
     return _load_knowledge_corpus()
+
+
+@lru_cache(maxsize=1)
+def _open_corpus_dois() -> dict[str, str]:
+    return {doc["url"]: doc["doi"] for doc in _corpus() if doc.get("url") and doc.get("doi")}
 
 
 @lru_cache(maxsize=1)
@@ -196,17 +204,24 @@ def _qdrant_search(query: str, filters: dict[str, Any] | None, top_k: int) -> li
     out = []
     for h in hits:
         meta = h.node.metadata
+        page_start = meta.get("page_start")
+        page_reference = meta.get("page_reference") or (
+            f"стр. {page_start}" if page_start not in (None, "", "-", 0) else meta.get("url", "")
+        )
         doc = {
             "id": h.node.node_id,
             "text": h.node.text,
             "score": getattr(h, "score", 0.0),
             "title": meta.get("section_path") or meta.get("book_title", ""),
             "source": meta.get("book_title", "Qdrant Index"),
-            "page_reference": f"стр. {meta.get('page_start', '-')}" if meta.get("page_start") else meta.get("url", ""),
+            "page_reference": page_reference,
             "url": meta.get("url"),
             "nosology": meta.get("nosology", ""),
             "organ": meta.get("organ", ""),
-            "category": "textbook_chunk",
+            "category": meta.get("category", "textbook_chunk"),
+            "license": meta.get("license"),
+            "doi": meta.get("doi") or (_open_corpus_dois().get(meta["url"]) if meta.get("url") else None),
+            **{key: meta[key] for key in ("section_path", "page_start", "page_end", "pmid") if meta.get(key)},
         }
         if _passes_filters(doc, filters):
             out.append(doc)

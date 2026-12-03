@@ -1,0 +1,833 @@
+[
+  {
+    "id": "text-her2-1",
+    "group": "her2",
+    "block": "text",
+    "query": "Как оценивают HER2 при РМЖ?",
+    "function": "retrieve",
+    "expected": {
+      "relevant": {
+        "rmzh_her2_scoring": "Шкала ИГХ 0–3+ и условия рефлексного ISH."
+      },
+      "filters": {
+        "organ": "Молочная железа"
+      }
+    }
+  },
+  {
+    "id": "text-her2-2",
+    "group": "her2",
+    "block": "text",
+    "query": "Как оценивают HER2 при раке молочной железы?",
+    "function": "retrieve",
+    "expected": {
+      "relevant": {
+        "rmzh_her2_scoring": "Шкала ИГХ 0–3+ и условия рефлексного ISH."
+      },
+      "filters": {
+        "organ": "Молочная железа"
+      }
+    }
+  },
+  {
+    "id": "text-her2-3",
+    "group": "her2",
+    "block": "text",
+    "query": "Как оценивают ERBB2 при раке молочной железы?",
+    "function": "retrieve",
+    "expected": {
+      "relevant": {
+        "rmzh_her2_scoring": "Шкала ИГХ 0–3+ и условия рефлексного ISH."
+      },
+      "filters": {
+        "organ": "Молочная железа"
+      }
+    }
+  },
+  {
+    "id": "text-her2-4",
+    "group": "her2",
+    "block": "text",
+    "query": "How is HER2 scored by IHC in breast cancer?",
+    "function": "retrieve",
+    "expected": {
+      "relevant": {
+        "rmzh_her2_scoring": "Шкала ИГХ 0–3+ и условия рефлексного ISH.",
+        "europepmc_ccby_HER2-Low Breast Cancer at the Interface of Pathology and Technology: Toward Precision Management._3": "Перечисляет четыре балла IHC и интерпретацию категории 2+ с учётом ISH."
+      },
+      "filters": {}
+    }
+  },
+  {
+    "id": "text-her2-5",
+    "group": "her2",
+    "block": "text",
+    "query": "Как выставляют балл ИГХ HER2 при раке молочной железы?",
+    "function": "retrieve",
+    "expected": {
+      "relevant": {
+        "rmzh_her2_scoring": "Шкала ИГХ 0–3+ и условия рефлексного ISH.",
+        "europepmc_ccby_HER2-Low Breast Cancer at the Interface of Pathology and Technology: Toward Precision Management._3": "Перечисляет четыре балла IHC и интерпретацию категории 2+ с учётом ISH."
+      },
+      "filters": {}
+    }
+  },
+  {
+    "id": "text-pneumonia-1",
+    "group": "pneumonia",
+    "block": "text",
+    "query": "Что видно при сером опеченении при крупозной пневмонии?",
+    "function": "retrieve",
+    "expected": {
+      "relevant": {
+        "croupous_pneumonia": "Микроскопическое описание серого опеченения, фибрин и лейкоциты.",
+        "wikipedia_ru_Пневмония_8": "Описывает альвеолярный фибрин и преобладание лейкоцитов на этой стадии."
+      },
+      "filters": {}
+    }
+  },
+  {
+    "id": "text-pneumonia-2",
+    "group": "pneumonia",
+    "block": "text",
+    "query": "Что видно при сером опеченении при долевой пневмонии?",
+    "function": "retrieve",
+    "expected": {
+      "relevant": {
+        "croupous_pneumonia": "Микроскопическое описание серого опеченения, фибрин и лейкоциты.",
+        "wikipedia_ru_Пневмония_8": "Описывает альвеолярный фибрин и преобладание лейкоцитов на этой стадии."
+      },
+      "filters": {}
+    }
+  },
+  {
+    "id": "text-pneumonia-3",
+    "group": "pneumonia",
+    "block": "text",
+    "query": "What do alveoli contain in grey hepatization of lobar pneumonia?",
+    "function": "retrieve",
+    "expected": {
+      "relevant": {
+        "croupous_pneumonia": "Микроскопическое описание серого опеченения, фибрин и лейкоциты.",
+        "wikipedia_ru_Пневмония_8": "Описывает альвеолярный фибрин и преобладание лейкоцитов на этой стадии."
+      },
+      "filters": {}
+    }
+  },
+  {
+    "id": "text-steatosis-1",
+    "group": "steatosis",
+    "block": "text",
+    "query": "Как выглядит макровезикулярный стеатоз печени под микроскопом?",
+    "function": "retrieve",
+    "expected": {
+      "relevant": {
+        "liver_steatosis": "Описывает крупную вакуоль в гепатоците и смещение ядра к периферии."
+      },
+      "filters": {}
+    }
+  },
+  {
+    "id": "text-steatosis-2",
+    "group": "steatosis",
+    "block": "text",
+    "query": "Микроскопическая картина крупнокапельной жировой дистрофии печени",
+    "function": "retrieve",
+    "expected": {
+      "relevant": {
+        "liver_steatosis": "Описывает крупную вакуоль в гепатоците и смещение ядра к периферии."
+      },
+      "filters": {}
+    }
+  },
+  {
+    "id": "text-necrosis-1",
+    "group": "necrosis",
+    "block": "text",
+    "query": "Чем кариорексис отличается от кариолизиса при некрозе?",
+    "function": "retrieve",
+    "expected": {
+      "relevant": {
+        "wikipedia_ru_Некроз_9": "Определяет оба ядерных изменения, включая фрагментацию и потерю хроматина."
+      },
+      "filters": {}
+    }
+  },
+  {
+    "id": "text-necrosis-2",
+    "group": "necrosis",
+    "block": "text",
+    "query": "В чём разница между кариорексисом и кариолизисом при некрозах?",
+    "function": "retrieve",
+    "expected": {
+      "relevant": {
+        "wikipedia_ru_Некроз_9": "Определяет оба ядерных изменения, включая фрагментацию и потерю хроматина."
+      },
+      "filters": {}
+    }
+  },
+  {
+    "id": "text-nottingham-1",
+    "group": "nottingham",
+    "block": "text",
+    "query": "Какие три компонента оценивают по Ноттингемской шкале при РМЖ?",
+    "function": "retrieve",
+    "expected": {
+      "relevant": {
+        "rmzh_nottingham_grading": "Перечисляет тубулярность, ядерный полиморфизм и митозы."
+      },
+      "filters": {
+        "organ": "Молочная железа"
+      }
+    }
+  },
+  {
+    "id": "text-nottingham-2",
+    "group": "nottingham",
+    "block": "text",
+    "query": "Какие три компонента оценивают при градации по Ноттингему при РМЖ?",
+    "function": "retrieve",
+    "expected": {
+      "relevant": {
+        "rmzh_nottingham_grading": "Перечисляет тубулярность, ядерный полиморфизм и митозы."
+      },
+      "filters": {
+        "organ": "Молочная железа"
+      }
+    }
+  },
+  {
+    "id": "text-unmatched-text-1",
+    "group": "unmatched-text",
+    "block": "text",
+    "query": "квирбоксор зюптенел",
+    "function": "retrieve",
+    "expected": {
+      "relevant": {},
+      "filters": {}
+    }
+  },
+  {
+    "id": "atlas-pneumonia",
+    "group": "pneumonia",
+    "block": "atlas",
+    "query": "Покажи микропрепарат серого опеченения при крупозной пневмонии",
+    "function": "search_pathology_images",
+    "expected": {
+      "ids": [
+        "img_pneumonia_gray_hepatization"
+      ],
+      "filters": {
+        "stain": "H&E",
+        "organ": "Легкие",
+        "magnification": "200x"
+      },
+      "filter_origin": "kwargs"
+    }
+  },
+  {
+    "id": "atlas-steatosis-a",
+    "group": "steatosis",
+    "block": "atlas",
+    "query": "Жировая дистрофия печени",
+    "function": "search_pathology_images",
+    "expected": {
+      "ids": [
+        "img_liver_steatosis_he"
+      ],
+      "filters": {},
+      "filter_origin": "kwargs"
+    }
+  },
+  {
+    "id": "atlas-steatosis-b",
+    "group": "steatosis",
+    "block": "atlas",
+    "query": "Макровезикулярный стеатоз печени",
+    "function": "search_pathology_images",
+    "expected": {
+      "ids": [
+        "img_liver_steatosis_he"
+      ],
+      "filters": {},
+      "filter_origin": "kwargs"
+    }
+  },
+  {
+    "id": "atlas-her2-filter",
+    "group": "her2",
+    "block": "atlas",
+    "query": "Препарат HER2",
+    "function": "search_pathology_images",
+    "expected": {
+      "ids": [
+        "img_brca_her2_3plus"
+      ],
+      "filters": {
+        "stain": "ИГХ",
+        "magnification": "400x"
+      },
+      "filter_origin": "kwargs"
+    }
+  },
+  {
+    "id": "atlas-her2-inline",
+    "group": "her2",
+    "block": "atlas",
+    "query": "Покажи препарат HER2, окраска ИГХ, увеличение 400x",
+    "function": "image_search_node",
+    "expected": {
+      "ids": [
+        "img_brca_her2_3plus"
+      ],
+      "filters": {
+        "stain": "ИГХ",
+        "magnification": "400x"
+      },
+      "filter_origin": "query"
+    }
+  },
+  {
+    "id": "atlas-gastric-empty",
+    "group": "gastric",
+    "block": "atlas",
+    "query": "Покажи препарат рака желудка",
+    "function": "search_pathology_images",
+    "expected": {
+      "ids": [],
+      "filters": {},
+      "filter_origin": "kwargs"
+    }
+  },
+  {
+    "id": "atlas-pneumonia-filter-empty",
+    "group": "pneumonia",
+    "block": "atlas",
+    "query": "Крупозная пневмония",
+    "function": "search_pathology_images",
+    "expected": {
+      "ids": [],
+      "filters": {
+        "stain": "FISH"
+      },
+      "filter_origin": "kwargs"
+    }
+  },
+  {
+    "id": "atlas-pneumonia-inline-empty",
+    "group": "pneumonia",
+    "block": "atlas",
+    "query": "Покажи микропрепарат крупозной пневмонии с окраской ИГХ",
+    "function": "image_search_node",
+    "expected": {
+      "ids": [],
+      "filters": {
+        "stain": "ИГХ"
+      },
+      "filter_origin": "query"
+    }
+  },
+  {
+    "id": "atlas-hepatitis-empty",
+    "group": "hepatitis",
+    "block": "atlas",
+    "query": "Покажи препарат алкогольного гепатита печени",
+    "function": "search_pathology_images",
+    "expected": {
+      "ids": [],
+      "filters": {},
+      "filter_origin": "kwargs"
+    }
+  },
+  {
+    "id": "atlas-her2-fish-filter",
+    "group": "her2",
+    "block": "atlas",
+    "query": "Покажи гибридизацию HER2 / ERBB2",
+    "function": "search_pathology_images",
+    "expected": {
+      "ids": [
+        "img_brca_her2_fish"
+      ],
+      "filters": {
+        "stain": "FISH",
+        "magnification": "1000x"
+      },
+      "filter_origin": "kwargs"
+    }
+  },
+  {
+    "id": "pubmed-her2-order",
+    "group": "her2",
+    "block": "pubmed",
+    "query": "HER2 breast cancer immunohistochemistry",
+    "function": "search_pubmed",
+    "expected": {
+      "pmids": [
+        "99000002",
+        "99000001"
+      ],
+      "abstracts": {
+        "99000001": "Synthetic abstract for the second result."
+      },
+      "term": "HER2 breast cancer immunohistochemistry",
+      "max_results": 3,
+      "outcome": "ok"
+    }
+  },
+  {
+    "id": "pubmed-her2-abstract",
+    "group": "her2",
+    "block": "pubmed",
+    "query": "HER2 breast cancer HER2-low",
+    "function": "search_pubmed",
+    "expected": {
+      "pmids": [
+        "99000001"
+      ],
+      "abstracts": {
+        "99000001": "Synthetic methods for HER2 staining. Synthetic scoring results."
+      },
+      "term": "HER2 breast cancer HER2-low",
+      "max_results": 3,
+      "outcome": "ok"
+    }
+  },
+  {
+    "id": "pubmed-digital-explicit",
+    "group": "digital",
+    "block": "pubmed",
+    "query": "digital pathology AND (2023/01/01:2025/12/31[dp]) AND review[pt]",
+    "function": "search_pubmed",
+    "expected": {
+      "pmids": [
+        "99000003"
+      ],
+      "abstracts": {},
+      "term": "digital pathology AND (2023/01/01:2025/12/31[dp]) AND review[pt]",
+      "max_results": 2,
+      "outcome": "ok",
+      "metadata": {
+        "99000003": {
+          "pubdate": "2025-12-31",
+          "pubtype": [
+            "Review"
+          ]
+        }
+      },
+      "criteria": {
+        "start": "2023-01-01",
+        "end": "2025-12-31",
+        "publication_type": "Review"
+      }
+    }
+  },
+  {
+    "id": "pubmed-digital-natural",
+    "group": "digital",
+    "block": "pubmed",
+    "query": "Найди до двух обзоров по digital pathology за 2023–2025 годы",
+    "function": "search_pubmed",
+    "expected": {
+      "pmids": [
+        "99000003"
+      ],
+      "abstracts": {},
+      "term": "digital pathology AND (2023/01/01:2025/12/31[dp]) AND review[pt]",
+      "max_results": 2,
+      "outcome": "ok",
+      "metadata": {
+        "99000003": {
+          "pubdate": "2025-12-31",
+          "pubtype": [
+            "Review"
+          ]
+        }
+      },
+      "criteria": {
+        "start": "2023-01-01",
+        "end": "2025-12-31",
+        "publication_type": "Review"
+      }
+    }
+  },
+  {
+    "id": "pubmed-no-hit",
+    "group": "pub-dev-empty",
+    "block": "pubmed",
+    "query": "pathrag-synthetic-no-hit",
+    "function": "search_pubmed",
+    "expected": {
+      "pmids": [],
+      "abstracts": {},
+      "term": "pathrag-synthetic-no-hit",
+      "max_results": 3,
+      "outcome": "ok"
+    }
+  },
+  {
+    "block": "pubmed",
+    "group": "her2",
+    "function": "search_pubmed",
+    "id": "pubmed-her2-low-five-years",
+    "query": "Найди обзоры по HER2-low за последние пять лет",
+    "model_paths": [
+      "fixed",
+      "grader",
+      "agent"
+    ],
+    "expected": {
+      "pmids": [
+        "99000012",
+        "99000011"
+      ],
+      "abstracts": {
+        "99000012": "Synthetic abstract for the newer review.",
+        "99000011": "A separate synthetic review abstract."
+      },
+      "term": "HER2-low AND (2021/12/04:2026/12/04[dp]) AND review[pt]",
+      "max_results": 3,
+      "outcome": "ok",
+      "metadata": {
+        "99000012": {
+          "pubdate": "2025-03-04",
+          "pubtype": [
+            "Review"
+          ]
+        },
+        "99000011": {
+          "pubdate": "2021-12-04",
+          "pubtype": [
+            "Review",
+            "Journal Article"
+          ]
+        }
+      },
+      "criteria": {
+        "start": "2021-12-04",
+        "end": "2026-12-04",
+        "publication_type": "Review"
+      }
+    }
+  },
+  {
+    "block": "pubmed",
+    "group": "her2",
+    "function": "search_pubmed",
+    "id": "pubmed-her2-explicit-filters",
+    "query": "HER2-low",
+    "expected": {
+      "pmids": [
+        "99000012",
+        "99000011"
+      ],
+      "abstracts": {
+        "99000012": "Synthetic abstract for the newer review.",
+        "99000011": "A separate synthetic review abstract."
+      },
+      "term": "HER2-low AND (2021/12/04:2026/12/04[dp]) AND review[pt]",
+      "max_results": 3,
+      "outcome": "ok",
+      "metadata": {
+        "99000012": {
+          "pubdate": "2025-03-04",
+          "pubtype": [
+            "Review"
+          ]
+        },
+        "99000011": {
+          "pubdate": "2021-12-04",
+          "pubtype": [
+            "Review",
+            "Journal Article"
+          ]
+        }
+      },
+      "criteria": {
+        "start": "2021-12-04",
+        "end": "2026-12-04",
+        "publication_type": "Review"
+      }
+    },
+    "filters": {
+      "date_from": "2021-12-04",
+      "date_to": "2026-12-04",
+      "publication_type": "Review"
+    }
+  },
+  {
+    "block": "pubmed",
+    "group": "her2",
+    "function": "search_pubmed",
+    "id": "pubmed-abstract-http_503",
+    "query": "HER2-low scenario 1",
+    "expected": {
+      "pmids": [
+        "99000012",
+        "99000011"
+      ],
+      "abstracts": {},
+      "term": "HER2-low scenario 1",
+      "max_results": 3,
+      "outcome": "ok",
+      "fetch_outcome": "http_503"
+    }
+  },
+  {
+    "block": "pubmed",
+    "group": "her2",
+    "function": "search_pubmed",
+    "id": "pubmed-abstract-malformed_xml",
+    "query": "HER2-low scenario 2",
+    "expected": {
+      "pmids": [
+        "99000012",
+        "99000011"
+      ],
+      "abstracts": {},
+      "term": "HER2-low scenario 2",
+      "max_results": 3,
+      "outcome": "ok",
+      "fetch_outcome": "malformed_xml"
+    }
+  },
+  {
+    "block": "pubmed",
+    "group": "her2",
+    "function": "search_pubmed",
+    "id": "pubmed-abstract-timeout",
+    "query": "HER2-low scenario 3",
+    "expected": {
+      "pmids": [
+        "99000012",
+        "99000011"
+      ],
+      "abstracts": {},
+      "term": "HER2-low scenario 3",
+      "max_results": 3,
+      "outcome": "ok",
+      "fetch_outcome": "timeout"
+    }
+  },
+  {
+    "id": "mcp-digital",
+    "group": "digital",
+    "block": "pubmed_mcp",
+    "query": "digital pathology AND review[pt]",
+    "function": "invoke_network",
+    "expected": {
+      "pmids": [
+        "99000003"
+      ],
+      "abstracts": {
+        "99000003": "Synthetic review of digital pathology."
+      },
+      "filters": [
+        "review[pt]"
+      ],
+      "wire": "json"
+    }
+  },
+  {
+    "id": "pubmed-mcp-native-filters",
+    "group": "her2",
+    "block": "pubmed_mcp",
+    "query": "HER2-low",
+    "function": "pubmed_arguments + PubMed MCP",
+    "schema": {
+      "type": "object",
+      "properties": {
+        "query": {
+          "type": "string"
+        },
+        "maxResults": {
+          "type": "integer",
+          "default": 20
+        },
+        "offset": {
+          "type": "integer",
+          "default": 0
+        },
+        "sort": {
+          "type": "string",
+          "enum": [
+            "relevance",
+            "pub_date",
+            "author",
+            "journal"
+          ],
+          "default": "relevance"
+        },
+        "summaryCount": {
+          "type": "integer",
+          "default": 0
+        },
+        "publicationTypes": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "dateRange": {
+          "type": "object",
+          "required": [
+            "minDate",
+            "maxDate",
+            "dateType"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "minDate": {
+              "type": "string"
+            },
+            "maxDate": {
+              "type": "string"
+            },
+            "dateType": {
+              "enum": [
+                "pdat",
+                "mdat",
+                "edat"
+              ]
+            }
+          }
+        }
+      },
+      "required": [
+        "maxResults",
+        "offset",
+        "sort",
+        "summaryCount"
+      ],
+      "additionalProperties": false
+    },
+    "filters": {
+      "date_from": "2021-12-04",
+      "date_to": "2026-12-04",
+      "publication_type": "Review"
+    },
+    "expected": {
+      "wire": "json",
+      "arguments": {
+        "query": "HER2-low",
+        "maxResults": 20,
+        "offset": 0,
+        "sort": "relevance",
+        "summaryCount": 0,
+        "publicationTypes": [
+          "Review"
+        ],
+        "dateRange": {
+          "minDate": "2021/12/04",
+          "maxDate": "2026/12/04",
+          "dateType": "pdat"
+        }
+      },
+      "structured_content": {
+        "pmids": [
+          "99000011"
+        ],
+        "totalCount": 1
+      }
+    }
+  },
+  {
+    "id": "cite-pneumonia",
+    "group": "pneumonia",
+    "block": "citations",
+    "query": "Укажи источник описания серого опеченения и страницы",
+    "function": "generate_answer_node",
+    "expected": {
+      "chunk_id": "croupous_pneumonia",
+      "source": "Струков А.И., Серов В.В. «Патологическая анатомия» (учебник), Robbins and Cotran «Pathologic Basis of Disease» (10th ed.), hist.ysmu.ru, path-anatomy.ru",
+      "page": "Струков А.И., Серов В.В. Патологическая анатомия, Глава 14 «Болезни органов дыхания», стр. 342-348"
+    }
+  },
+  {
+    "id": "cite-her2",
+    "group": "her2",
+    "block": "citations",
+    "query": "Где в источниках указана шкала HER2?",
+    "function": "generate_answer_node",
+    "expected": {
+      "chunk_id": "rmzh_her2_scoring",
+      "source": "Клинические рекомендации Минздрава РФ «Рак молочной железы» (2024), Руководство ASCO/CAP (2018/2023), ВОЗ Классификация опухолей молочной железы (WHO Blue Books 5th ed.)",
+      "page": "Клин. рек. МЗ РФ, раздел 1.4; ASCO/CAP 2018/2023 update, стр. 14-22"
+    }
+  },
+  {
+    "id": "cite-who",
+    "group": "who",
+    "block": "citations",
+    "query": "Дай ссылку на статью про классификацию ВОЗ опухолей пищеварительной системы",
+    "function": "generate_answer_node",
+    "expected": {
+      "chunk_id": "europepmc_ccby_The 2019 WHO classification of tumours of the digestive system._0",
+      "source": "The 2019 WHO classification of tumours of the digestive system (, 2020)",
+      "url": "https://europepmc.org/article/PMC/PMC7003895"
+    }
+  },
+  {
+    "id": "cite-no-local-source",
+    "group": "unmatched-text",
+    "block": "citations",
+    "query": "Укажи источник для вымышленного термина квирбоксор",
+    "function": "generate_answer_node",
+    "expected": {
+      "chunk_id": null
+    }
+  },
+  {
+    "id": "multi-pneumonia",
+    "group": "pneumonia",
+    "block": "compound",
+    "query": "Что видно при сером опеченении при крупозной пневмонии? Покажи микрофото",
+    "function": "pathology_agent.stream",
+    "expected": {
+      "branches": {
+        "text": [
+          "croupous_pneumonia",
+          "wikipedia_ru_Пневмония_8"
+        ],
+        "atlas": [
+          "img_pneumonia_gray_hepatization"
+        ]
+      }
+    }
+  },
+  {
+    "id": "multi-her2",
+    "group": "her2",
+    "block": "compound",
+    "query": "Как оценивают HER2 при РМЖ? Найди также статьи в PubMed про оценку HER2",
+    "function": "pathology_agent.stream",
+    "expected": {
+      "branches": {
+        "text": [
+          "rmzh_her2_scoring"
+        ],
+        "pubmed": [
+          "99000002",
+          "99000001"
+        ]
+      }
+    }
+  },
+  {
+    "id": "multi-steatosis",
+    "group": "steatosis",
+    "block": "compound",
+    "query": "Покажи микрофото стеатоза печени и найди публикации об этом в PubMed",
+    "function": "pathology_agent.stream",
+    "expected": {
+      "branches": {
+        "atlas": [
+          "img_liver_steatosis_he"
+        ],
+        "pubmed": [
+          "99000006"
+        ]
+      }
+    }
+  }
+]

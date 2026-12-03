@@ -6,6 +6,7 @@
 import re
 
 _EXPLICIT_MODES = {
+    "pubmed_agent": ("pubmed_agent",),
     "legal_gost": ("legal", "law", "gost", "юрист", "гост"),
     "image_search": ("images", "image", "photo", "фото", "препарат"),
     "literature_search": ("literature", "pubmed", "arxiv", "web", "литература"),
@@ -55,6 +56,10 @@ _LEGAL_RE = _prefix_matcher(LEGAL_KEYWORDS)
 _IMAGE_RE = _prefix_matcher(IMAGE_KEYWORDS)
 _IMAGE_EXCL_RE = _prefix_matcher(IMAGE_EXCLUSIONS)
 _LITERATURE_RE = _prefix_matcher(LITERATURE_KEYWORDS)
+_REVIEW_REQUEST_RE = re.compile(
+    r"^(?:найди(?:те)?|покажи(?:те)?|find|show)\s+(?:(?:до|up to)\s+\w+\s+)?"
+    r"(?:систематическ\w*\s+|systematic\s+)?(?:обзор\w*|reviews?)\b"
+)
 _BRCA_RE = _prefix_matcher(BREAST_CANCER_KEYWORDS)
 _ABOUT_RE = _prefix_matcher(ABOUT_PHRASES)
 
@@ -83,6 +88,8 @@ def route_intent(query: str, explicit_mode: str | None = None) -> str:
     q = query.lower()
     if _LEGAL_RE.search(q):
         return "legal_gost"
+    if _REVIEW_REQUEST_RE.match(q.lstrip()):
+        return "literature_search"
     if _IMAGE_RE.search(q) and not _IMAGE_EXCL_RE.search(q):
         return "image_search"
     if _LITERATURE_RE.search(q):

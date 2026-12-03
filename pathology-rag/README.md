@@ -168,6 +168,63 @@ ruff check .
 python scripts/eval_benchmark.py
 ```
 
+### 5. Индексация текущего корпуса с Ollama
+
+В активном окружении Python 3.10+ выполните из `pathology-rag/`. Для команд ниже
+нужны запущенные Docker Desktop и Ollama с установленной моделью `bge-m3:latest`.
+
+```bash
+python -m pip install -e '.[vector]'
+docker compose up -d qdrant
+export PATHRAG_EMBED_BACKEND=ollama
+python scripts/index_corpus.py
+python scripts/search_eval.py --split dev --qdrant --output /tmp/pathrag-ollama-dev.json
+```
+
+Команда индексирует тот же набор чанков, который загружает BM25, и проверяет
+число точек. `--dry-run` показывает размер и идентификатор снимка без запросов
+к сервисам. Повторный запуск для того же снимка пропускает уже записанные
+точки. Если модель или корпус изменились, задайте новое имя
+`PATHRAG_COLLECTION`.
+
+Для Ollama по умолчанию используются модель `bge-m3:latest`, адрес
+`http://127.0.0.1:11434` и коллекция `pathology_text_ollama`. Их можно
+переопределить через `PATHRAG_EMBED_MODEL`, `PATHRAG_EMBED_OLLAMA_URL` и
+`PATHRAG_COLLECTION`. Запускайте поиск и приложение с теми же настройками,
+что и индексацию. Векторный индекс атласа заполняется отдельно.
+
+Для `bge-m3` запросы передают полный текст, контекст 8192 токена и
+физический батч 4096 токенов. Ollama может отклонить отдельный текст, если он
+не помещается в физический батч, даже при достаточном контексте.
+Параметры задаются через `PATHRAG_EMBED_OLLAMA_NUM_CTX` и
+`PATHRAG_EMBED_OLLAMA_NUM_BATCH`. `PATHRAG_EMBED_BATCH` задаёт число текстов
+в HTTP-запросе.
+
+#### Готовый локальный индекс
+
+В `data/index/pathology_text_ollama.jsonl.gz` сохранены 2 170 точек и метаданные
+текстовой коллекции. Для поиска без Docker установите `.[vector]` и запустите
+Ollama с той же моделью `bge-m3:latest`. Из `pathology-rag/`:
+
+```bash
+export PATHRAG_EMBED_BACKEND=ollama
+export PATHRAG_QDRANT_SNAPSHOT="$PWD/data/index/pathology_text_ollama.jsonl.gz"
+python scripts/search_eval.py --split dev --block text --qdrant
+```
+
+Снимок загружается в Qdrant в памяти процесса. Эти же переменные действуют
+при запуске приложения. Модель вычисляет эмбеддинги новых запросов, векторы
+корпуса уже сохранены в снимке. Для подключения к Docker уберите
+`PATHRAG_QDRANT_SNAPSHOT`. Для изменяемого дискового индекса Qdrant Client
+используйте `QDRANT_PATH`. Каталог Docker `data/qdrant/` исключён из Git.
+
+Чтобы выгрузить обновлённую текстовую коллекцию с работающего сервера Qdrant:
+
+```bash
+unset PATHRAG_QDRANT_SNAPSHOT
+PATHRAG_EMBED_BACKEND=ollama python scripts/export_index.py data/index/pathology_text_ollama.jsonl.gz
+```
+
 ---
 
 ## 📜 Документация по ГОСТам

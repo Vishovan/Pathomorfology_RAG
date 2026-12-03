@@ -1,6 +1,8 @@
 """Промпты LLM и статические тексты ответов агента."""
 from typing import Any
 
+from .citations import material_citation
+
 MED_DISCLAIMER = (
     "⚠️ Справочно-образовательная система для патоморфологов. Данные носят исключительно академический и "
     "информационный характер, не являются медицинским изделием и не предназначены для постановки диагноза "
@@ -124,7 +126,10 @@ def image_results_text(query: str, images: list[dict[str, Any]]) -> str:
 
 # ----------------------------------------------------------------------------- патоморфология
 def _doc_source_label(d: dict[str, Any]) -> str:
-    return f"{d.get('source')} ({d.get('page_reference')})" if d.get("page_reference") else d.get("source", "")
+    citation = material_citation(d)
+    reference = citation["reference"]
+    url = citation["url"]
+    return " · ".join(part for part in (citation["source"], reference, url if url not in reference else "") if part)
 
 
 def clinical_prompt_from_docs(query: str, docs: list[dict[str, Any]]) -> str:
@@ -147,8 +152,15 @@ def clinical_prompt_from_docs(query: str, docs: list[dict[str, Any]]) -> str:
 
 
 def clinical_prompt_from_external(query: str, lit: list[dict[str, Any]], web: list[dict[str, Any]]) -> str:
-    parts = [f"Публикация ({it.get('source_type', 'PubMed')}): {it.get('title')}\n{it.get('summary', '')}" for it in lit]
-    parts += [f"Веб-источник: {it.get('title')}\n{it.get('snippet', '')}" for it in web]
+    parts = [
+        f"[{i}] Публикация: {it.get('title')} · {it.get('journal') or it.get('source_type', '')} · {it.get('date', '')}\n"
+        f"Ссылка: {material_citation(it)['url']}\n{it.get('abstract') or it.get('summary') or 'Аннотация недоступна.'}"
+        for i, it in enumerate(lit, 1)
+    ]
+    parts += [
+        f"[{i}] Веб-источник: {it.get('title')}\nСсылка: {material_citation(it)['url']}\n{it.get('snippet', '')}"
+        for i, it in enumerate(web, len(lit) + 1)
+    ]
     ext_str = "\n\n".join(parts)
     ext_banner = f"=== МАТЕРИАЛЫ ВНЕШНЕГО НАУЧНОГО ПОИСКА ===\n{ext_str}\n==========================================\n\n" if ext_str else ""
     return (
@@ -156,7 +168,8 @@ def clinical_prompt_from_external(query: str, lit: list[dict[str, Any]], web: li
         f"{ext_banner}"
         f"ИНСТРУКЦИЯ ДЛЯ ВРАЧА-ПАТОЛОГОАНАТОМА:\n"
         f"1. Дайте точный, научно обоснованный и структурированный ответ на вопрос по патологической анатомии и гистологии.\n"
-        f"2. Подробно опишите патогенез, макро- и микроскопическую картину, дифференциальную диагностику и применяемые окраски.\n"
+        f"2. Для запроса на поиск перечислите релевантные публикации со ссылками. Используйте аннотации как данные, "
+        f"указывайте номера источников и сообщайте, если текста аннотации нет.\n"
         f"3. Оформите ответ в Markdown с четкими подразделами, маркированными списками и акцентами на ключевых терминах."
     )
 
@@ -186,9 +199,7 @@ def clinical_fallback(query: str, docs: list[dict[str, Any]], lit: list[dict[str
     if docs:
         lines.append("#### 1. Диагностические критерии и выдержки из верифицированных источников:\n")
         for i, doc in enumerate(docs, 1):
-            ref = doc.get("page_reference", "")
-            ref_str = f" · {ref}" if ref else ""
-            lines.append(f"##### 📌 [{i}] {doc.get('title', '')} ({doc.get('source', '')}{ref_str})")
+            lines.append(f"##### 📌 [{i}] {doc.get('title', '')} ({_doc_source_label(doc)})")
             lines.append(f"{doc.get('text', '')}\n")
         lines.append("#### 2. Экспертные рекомендации по тактике верификации:")
         lines += _verification_tips(query)
@@ -197,8 +208,12 @@ def clinical_fallback(query: str, docs: list[dict[str, Any]], lit: list[dict[str
 
     if lit or web:
         lines.append("\n#### 3. Внешние научные публикации и ссылки:")
-        lines += [f"- [{it.get('title')}]({it.get('url')}) — *{it.get('source_type')}*" for it in lit]
-        lines += [f"- [{it.get('title')}]({it.get('url')}) — *Веб-источник*" for it in web]
+        lines += [
+            f"- [{it.get('title')}]({material_citation(it)['url']}) — *{it.get('source_type')}*"
+            + (f"\n  {it['abstract']}" if it.get("abstract") else "")
+            for it in lit
+        ]
+        lines += [f"- [{it.get('title')}]({material_citation(it)['url']}) — *Веб-источник*" for it in web]
 
     lines.append(
         "\n---\n💡 **Рекомендация:** Для генерации развернутого ответа нейросетью Llama 3.3 70B укажите бесплатный "

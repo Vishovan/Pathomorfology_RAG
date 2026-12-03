@@ -28,6 +28,7 @@ try:
         is_local_ollama_available,
         test_llm_connection,
     )
+    from pathrag.retrieval.pubmed_query import PUBLICATION_TYPES
 except ImportError as e:
     st.error(f"Ошибка импорта модулей Pathology RAG: {e}")
     st.stop()
@@ -494,6 +495,7 @@ with st.sidebar:
         "images": "🖼️ Микропрепараты & WSI",
         "legal": "⚖️ Юрист (ГОСТы, Роспатент, SaMD)",
         "literature": "🌐 Научный поиск (PubMed/arXiv)",
+        "pubmed_agent": "PubMed · агентный поиск",
     }
     chosen_mode = st.radio(
         "Направление анализа:",
@@ -501,6 +503,15 @@ with st.sidebar:
         format_func=lambda k: mode_options[k],
         index=0,
     )
+    pubmed_filters = {}
+    if chosen_mode in {"literature", "pubmed_agent"}:
+        pubmed_filters = {
+            key: value for key, value in {
+                "date_from": st.text_input("Опубликовано с", placeholder="ГГГГ-ММ-ДД").strip(),
+                "date_to": st.text_input("Опубликовано по", placeholder="ГГГГ-ММ-ДД").strip(),
+                "publication_type": st.selectbox("Тип публикации PubMed", PUBLICATION_TYPES, index=None),
+            }.items() if value
+        }
 
     st.divider()
 
@@ -608,11 +619,14 @@ def render_citations(citations: list[dict]) -> None:
         url_m = re.search(r"https?://\S+", ref)
         url = _safe_url(c.get("url") or (url_m.group(0) if url_m else ""))
         meta = _esc(re.sub(r"https?://\S+", "", ref).strip(" ·"))
+        identifiers = "".join(f" · {label} {_esc(c[key])}" for key, label in (("doi", "DOI"), ("pmid", "PMID")) if c.get(key))
         link = f' · <a href="{url}" target="_blank" rel="noopener noreferrer">открыть ↗</a>' if url else ""
+        snippet = f'<div class="cite-meta">{_esc(c["snippet"])}</div>' if c.get("snippet") else ""
         rows.append(
             f'<div class="cite"><span class="cite-n">{i}</span><div>'
             f'<div class="cite-src">{_esc(c.get("source"))}</div>'
-            f'<div class="cite-meta">{_esc(c.get("title"))}{" · " + meta if meta else ""}{link}</div>'
+            f'<div class="cite-meta">{_esc(c.get("title"))}{" · " + meta if meta else ""}{identifiers}{link}</div>'
+            f'{snippet}'
             f'</div></div>'
         )
     st.markdown("".join(rows), unsafe_allow_html=True)
@@ -736,6 +750,7 @@ if prompt_input:
                     llm_endpoint=custom_endpoint,
                     llm_model=custom_model_name,
                     use_llm=use_llm_flag,
+                    pubmed_filters=pubmed_filters,
                 )
             except Exception as err:
                 st.error(f"Ошибка при обработке запроса: {err}")

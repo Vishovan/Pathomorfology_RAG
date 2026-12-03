@@ -2,8 +2,10 @@ import json
 
 import streamlit as st
 
+from ..retrieval.pubmed_query import PUBLICATION_TYPES
 from .client import invoke
 from .network import invoke_network
+from .pubmed import pubmed_arguments
 
 NAMES = {"nottingham": "Ноттингемская шкала · Nottingham Grade", "ki67": "Индекс Ki-67",
          "h_score": "Гистохимическая оценка · H-score", "list_calculators": "Справочник методик"}
@@ -11,6 +13,8 @@ NAMES.update({"gleason": "Рак простаты · Gleason", "fnclcc": "Сар
               "allred": "Рак молочной железы · Allred", "search_images": "Поиск микропрепаратов",
               "search_corpus": "Поиск по корпусу", "pubmed_search_articles": "Поиск статей · PubMed"})
 LABELS = {"query": "Поисковый запрос", "primary": "Первичный паттерн", "secondary": "Второй паттерн",
+          "maxResults": "Число результатов", "offset": "Смещение", "sort": "Сортировка",
+          "summaryCount": "Число кратких описаний",
           "differentiation": "Дифференцировка", "necrosis": "Некроз", "intensity": "Интенсивность (баллы)",
           "proportion": "Доля окрашенных клеток (баллы)","tubules": "Образование трубочек", "nuclei": "Ядерный полиморфизм", "mitoses": "Митозы",
           "positive": "Положительные клетки", "total": "Всего оценено клеток",
@@ -73,10 +77,15 @@ def render():
     args = {}
     with st.form("calc_" + name):
         for key, spec in tool["inputSchema"].get("properties", {}).items():
-            if key not in tool["inputSchema"].get("required", []) and source == "PubMed":
+            if source == "PubMed" and key in {"dateRange", "publicationTypes"}:
+                continue
+            if source == "PubMed" and key != "query" and key not in tool["inputSchema"].get("required", []):
                 continue
             if "enum" in spec:
-                args[key] = st.selectbox(LABELS.get(key, key), spec["enum"], index=None)
+                default = spec.get("default")
+                args[key] = st.selectbox(
+                    LABELS.get(key, key), spec["enum"], index=spec["enum"].index(default) if default in spec["enum"] else None,
+                )
                 continue
             if spec.get("type") == "boolean":
                 args[key] = st.checkbox(LABELS.get(key, key), value=spec.get("default", False))
@@ -89,14 +98,27 @@ def render():
             if "exclusiveMinimum" in spec:
                 low = spec["exclusiveMinimum"] + 1
             high = spec.get("maximum")
-            args[key] = st.number_input(LABELS.get(key, key), value=None, step=cast(1),
+            args[key] = st.number_input(LABELS.get(key, key), value=spec.get("default"), step=cast(1),
                                         min_value=cast(low) if low is not None else None,
                                         max_value=cast(high) if high is not None else None)
+        if source == "PubMed":
+            date_from = st.text_input("Опубликовано с", placeholder="ГГГГ-ММ-ДД").strip() or None
+            date_to = st.text_input("Опубликовано по", placeholder="ГГГГ-ММ-ДД").strip() or None
+            publication_type = st.selectbox("Тип публикации", PUBLICATION_TYPES, index=None)
         submit = st.form_submit_button("Выполнить")
     if not submit:
         return
+    if source == "PubMed":
+        if not args.get("query"):
+            st.warning("Введите поисковый запрос.")
+            return
+        try:
+            args = pubmed_arguments(tool["inputSchema"], args, date_from, date_to, publication_type)
+        except ValueError:
+            st.warning("Проверьте даты PubMed в формате ГГГГ-ММ-ДД и порядок границ.")
+            return
     if None in args.values():
-        st.warning("Заполните все поля.")
+        st.warning("Введите поисковый запрос." if source == "PubMed" else "Заполните все поля.")
         return
     with st.spinner("Вызов инструмента"):
         result, trace, error = dispatch(source, "tools/call", {"name": name, "arguments": args})

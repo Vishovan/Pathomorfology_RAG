@@ -24,6 +24,7 @@ app.mount("/static", StaticFiles(directory=str(static_dir)), name="static")
 class ChatRequest(BaseModel):
     message: str
     mode: str | None = None  # pathology | images | legal | literature | None
+    pubmed_filters: dict[str, str] | None = None
 
 
 class ChatResponse(BaseModel):
@@ -47,7 +48,7 @@ def index():
 def chat_endpoint(req: ChatRequest):
     # Обычный def: FastAPI выполнит блокирующий вызов агента (LLM, HTTP) в пуле потоков,
     # не останавливая event loop для остальных запросов.
-    result = ask_agent(req.message, mode=req.mode)
+    result = ask_agent(req.message, mode=req.mode, pubmed_filters=req.pubmed_filters)
     return ChatResponse(
         answer=result.get("final_answer", ""),
         intent=result.get("intent", ""),

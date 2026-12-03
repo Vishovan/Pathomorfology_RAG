@@ -291,13 +291,26 @@
 
         let citationsHtml = "";
         if (data.citations && data.citations.length > 0) {
+          const escapeCitation = value => String(value ?? '').replace(/[&<>"']/g, char => ({
+            '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+          })[char]);
           citationsHtml = `
-            <div class="mt-3 pt-2 text-[11px] text-slate-500 border-t border-slate-200">
-              <span class="font-semibold text-slate-700">Источники и цитирование:</span>
+            <details class="mt-3 pt-2 text-[11px] text-slate-500 border-t border-slate-200">
+              <summary class="cursor-pointer font-semibold text-slate-700">Источники · ${data.citations.length}</summary>
               <ul class="list-disc list-inside mt-1 space-y-0.5">
-                ${data.citations.map(c => `<li><strong>${c.source}</strong>: ${c.title} (${c.reference})</li>`).join('')}
+                ${data.citations.map(c => {
+                  const ref = c.reference ?? '';
+                  const url = c.url || ref.match(/https?:\/\/[^\s<>]+/i)?.[0] || '';
+                  const fields = [c.title, ref.replace(/https?:\/\/[^\s<>]+/gi, '').replace(/^[ ·]+|[ ·]+$/g, ''),
+                    c.doi && `DOI ${c.doi}`, c.pmid && `PMID ${c.pmid}`].filter(Boolean);
+                  const link = /^https?:\/\/[^\s<>]+$/i.test(url)
+                    ? ` · <a href="${escapeCitation(url)}" target="_blank" rel="noopener noreferrer">Открыть ↗</a>` : '';
+                  return `<li><strong>${escapeCitation(c.source)}</strong>
+                    ${fields.length ? ' · ' + fields.map(escapeCitation).join(' · ') : ''}${link}
+                    ${c.snippet ? `<div class="ml-3">${escapeCitation(c.snippet)}</div>` : ''}</li>`;
+                }).join('')}
               </ul>
-            </div>
+            </details>
           `;
         }
 

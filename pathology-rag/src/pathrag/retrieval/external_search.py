@@ -5,64 +5,89 @@ from typing import Any
 
 import httpx
 
+from .pubmed_query import pubmed_search_term
+
 log = logging.getLogger("pathrag.retrieval.external")
 
 
-def search_pubmed(query: str, max_results: int = 4) -> list[dict[str, Any]]:
-    """Поиск статей в базе данных PubMed через NCBI E-utilities API."""
-    results = []
+_EUTILS = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils"
+
+
+def _pubmed_abstracts(client: httpx.Client, pmids: list[str]) -> dict[str, str]:
     try:
-        # 1. Поиск идентификаторов PMID
-        search_url = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi"
-        params = {
-            "db": "pubmed",
-            "term": query,
-            "retmax": str(max_results),
-            "retmode": "json",
-            "sort": "relevance",
-        }
+        response = client.get(
+            f"{_EUTILS}/efetch.fcgi", params={"db": "pubmed", "id": ",".join(pmids), "retmode": "xml"},
+        )
+        response.raise_for_status()
+        root = ET.fromstring(response.content)
+    except (httpx.HTTPError, ET.ParseError) as exc:
+        log.warning("PubMed abstracts unavailable: %s", exc)
+        return {}
+
+    abstracts = {}
+    for record in [*root.findall("./PubmedArticle/MedlineCitation"), *root.findall("./PubmedBookArticle/BookDocument")]:
+        pmid = record.findtext("PMID")
+        sections = []
+        for section in record.findall("./Article/Abstract/AbstractText") + record.findall("./Abstract/AbstractText"):
+            text = " ".join("".join(section.itertext()).split())
+            if text:
+                label = section.get("Label")
+                sections.append(f"{label}: {text}" if label else text)
+        if pmid and sections:
+            abstracts[pmid.strip()] = "\n".join(sections)
+    return abstracts
+
+
+def search_pubmed(
+    query: str, max_results: int = 4, *,
+    date_from: str | None = None, date_to: str | None = None, publication_type: str | None = None,
+) -> list[dict[str, Any]]:
+    """Поиск в PubMed с датами YYYY-MM-DD и типом публикации."""
+    if max_results <= 0 or not (query.strip() or date_from or date_to or publication_type):
+        return []
+    term = pubmed_search_term(query, date_from=date_from, date_to=date_to, publication_type=publication_type)
+    try:
         with httpx.Client(timeout=3.0) as client:
-            resp = client.get(search_url, params=params)
-            if resp.status_code != 200:
+            response = client.get(f"{_EUTILS}/esearch.fcgi", params={
+                "db": "pubmed", "term": term, "retmax": str(max_results), "retmode": "json", "sort": "relevance",
+            })
+            response.raise_for_status()
+            pmids = response.json().get("esearchresult", {}).get("idlist", [])
+            if not pmids:
                 return []
-            data = resp.json()
-            id_list = data.get("esearchresult", {}).get("idlist", [])
-            if not id_list:
-                return []
-
-            # 2. Получение информации о статьях по списку PMID
-            summary_url = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esummary.fcgi"
-            sum_params = {
-                "db": "pubmed",
-                "id": ",".join(id_list),
-                "retmode": "json",
-            }
-            sum_resp = client.get(summary_url, params=sum_params)
-            if sum_resp.status_code != 200:
-                return []
-            sum_data = sum_resp.json().get("result", {})
-
-            for pmid in id_list:
-                doc = sum_data.get(pmid)
-                if not doc:
+            summary = client.get(f"{_EUTILS}/esummary.fcgi", params={
+                "db": "pubmed", "id": ",".join(pmids), "retmode": "json",
+            })
+            summary.raise_for_status()
+            records = summary.json().get("result", {})
+            results = []
+            for pmid in pmids:
+                doc = records.get(pmid)
+                if not doc or "error" in doc:
                     continue
-                title = doc.get("title", "Без названия")
-                authors = [a.get("name") for a in doc.get("authors", []) if a.get("name")]
-                source = doc.get("source", "PubMed")
-                pubdate = doc.get("pubdate", "")
-                url = f"https://pubmed.ncbi.nlm.nih.gov/{pmid}/"
+                authors = [author["name"] for author in doc.get("authors", []) if author.get("name")]
+                doi = next((item["value"] for item in doc.get("articleids", [])
+                            if item.get("idtype") == "doi" and item.get("value")), "")
                 results.append({
-                    "title": title,
+                    "title": doc.get("title", "Без названия"),
                     "authors": authors[:3],
-                    "journal": source,
-                    "date": pubdate,
-                    "url": url,
+                    "journal": doc.get("source", "PubMed"),
+                    "date": doc.get("pubdate", ""),
+                    "publication_types": doc.get("pubtype") or [],
+                    "url": f"https://pubmed.ncbi.nlm.nih.gov/{pmid}/",
                     "pmid": pmid,
+                    "doi": doi,
                     "source_type": "PubMed peer-reviewed",
                 })
-    except Exception as e:
-        log.warning("PubMed search failed: %s", e)
-    return results
+            if results:
+                abstracts = _pubmed_abstracts(client, [article["pmid"] for article in results])
+                for article in results:
+                    if article["pmid"] in abstracts:
+                        article["abstract"] = abstracts[article["pmid"]]
+            return results
+    except (httpx.HTTPError, ValueError, TypeError, AttributeError) as exc:
+        log.warning("PubMed search failed: %s", exc)
+        return []
 
 
 def search_arxiv(query: str, max_results: int = 3) -> list[dict[str, Any]]:
