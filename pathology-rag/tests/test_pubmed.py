@@ -56,7 +56,7 @@ def test_pubmed_mcp_tab_sends_structured_period_and_type(monkeypatch):
     entry = Path(__file__).resolve().parents[1] / "streamlit_app.py"
     app = testing.AppTest.from_file(str(entry))
     app.run()
-    next(radio for radio in app.radio if radio.label == "Раздел").set_value("Калькуляторы и источники").run()
+    next(radio for radio in app.radio if radio.label == "Раздел").set_value("Калькуляторы (MCP)").run()
     next(radio for radio in app.radio if radio.label == "Источник MCP").set_value("PubMed").run()
 
     for label, value in {

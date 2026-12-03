@@ -152,19 +152,20 @@ def rendered_source_panels(citations):
     from streamlit.testing.v1 import AppTest
 
     app = AppTest.from_file(str(ROOT / "streamlit_app.py"))
+    app.session_state["workspace_section"] = "Справочный поиск"
     app.session_state["messages"] = [{"role": "assistant", "content": "Проверка источников", "citations": citations}]
     with patch.object(llm, "is_local_ollama_available", return_value=False):
         app.run()
     if app.exception:
         raise RuntimeError(f"Streamlit: {app.exception[0].message}")
-    return [panel for panel in app.expander if panel.label.startswith("📚 Источники")]
+    return [panel for panel in app.expander if panel.label.startswith("Источники (")]
 
 
 def check_rendered_sources(citations, expected):
     panels = rendered_source_panels(citations)
     if not expected["chunk_id"]:
         return not panels
-    if len(panels) != 1 or panels[0].label != "📚 Источники · 1":
+    if len(panels) != 1 or panels[0].label != "Источники (1)":
         return False
     markup = "".join(item.value for item in panels[0].markdown)
     source = html.escape(expected["source"])

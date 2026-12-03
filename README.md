@@ -6,13 +6,15 @@
 
 ## Возможности
 
+- **Контур управления (Agent Harness)** — цикл с лимитом шагов (`max_steps`) и причиной остановки, реестр инструментов со схемами `additionalProperties: false`, права `allow / ask / deny` из `pathology-rag/configs/harness_permissions.yaml`, пауза на подтверждение человека (`ask`), хук маскирования ПДн (152-ФЗ) после чтения внешнего текста и трасса JSONL (просмотр и скачивание в интерфейсе).
+- **Скиллы (`agentskills.io`)** — два профильных скилла с детерминированными скриптами в `scripts/` (`breast-cancer-ihc-grading` и `pathology-report-audit`), уровни раскрытия 1 и 2 (`scan`, `catalog`, `read_skill`, `run_script`), проходят `skills-ref validate`.
 - **РМЖ и ИГХ** — HER2 (0 / 1+ / 2+ / 3+, HER2-low), FISH/SISH, Ki-67, ER/PR по Allred, Nottingham grade.
 - **Общая патоморфология** — воспаление, некрозы, дистрофии, пневмонии, атеросклероз и др.
 - **Атлас микропрепаратов** — фото с описанием, окраской, увеличением и ссылками на WSI.
 - **Режим юриста** — ГОСТ 34.602, ГОСТ Р 56939 и др.; Роспатент / Минцифры / Росздравнадзор.
-- **Научный поиск** — PubMed, arXiv, веб.
+- **Научный поиск и MCP** — локальные калькуляторы (`stdio` / `SSE`) и внешний PubMed MCP.
 
-Ответ формирует выбранная LLM (Groq, Gemini, OpenRouter, GigaChat, локальные Ollama/vLLM, бесплатный Free Cloud) по фрагментам из встроенной базы знаний (~2170 фрагментов, 113 источников). Без LLM работает автономный режим — ответ собирается из найденных фрагментов.
+Оркестрация и генерация работают через локальную **Ollama** (выбирается по умолчанию, если запущена на `localhost:11434`: `qwen2.5-coder:14b`, `t-tech/T-pro-it-2.1:q4_K_M`, `llama3.1:8b`), а также через облачные провайдеры (Groq, Gemini, OpenRouter, Free Cloud) или офлайн без LLM.
 
 ## Быстрый старт
 
@@ -49,8 +51,17 @@ ruff check . && pytest
 
 ## Документация
 
+- [pathology-rag/docs/Pathomorfology_Harness_Report.pdf](pathology-rag/docs/Pathomorfology_Harness_Report.pdf) ([LaTeX-исходник](pathology-rag/docs/Pathomorfology_Harness_Report.tex)) — описание контура управления (Harness), политики прав, хуков ПДн, трасс JSONL и скиллов.
 - [pathology-rag/README.md](pathology-rag/README.md) — подробное описание функций, архитектуры графа и скриптов.
 - [pathology-rag/docs/gost/](pathology-rag/docs/gost/) — ТЗ по ГОСТ 34.602-2020, ведомость документов, описание архитектуры, регуляторный статус.
+
+### Проверка скиллов и контура (Harness)
+
+```bash
+python -m skills_ref.cli validate pathology-rag/skills/breast-cancer-ihc-grading
+python -m skills_ref.cli validate pathology-rag/skills/pathology-report-audit
+cd pathology-rag && pytest -q
+```
 
 ### Демонстрация MCP
 
