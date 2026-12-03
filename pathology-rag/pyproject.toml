@@ -23,6 +23,8 @@ dependencies = [
 
 [project.optional-dependencies]
 mcp = ["mcp>=2,<3"]
+# Векторный поиск с внешним сервером эмбеддингов, без пайплайна загрузки PDF
+vector = ["llama-index-core", "llama-index-vector-stores-qdrant", "qdrant-client"]
 # Векторный индекс (Qdrant + bge-m3) и пайплайн загрузки PDF
 index = [
     "llama-index-core",

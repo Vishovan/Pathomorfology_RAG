@@ -11,6 +11,7 @@ class AgentState(TypedDict, total=False):
     llm_endpoint: str | None
     llm_model: str | None
     use_llm: bool | None
+    pubmed_filters: dict[str, str] | None
 
     # Маршрутизация
     intent: str  # pathology_qa | breast_cancer_ihc | image_search | legal_gost | literature_search | conversational
@@ -22,6 +23,8 @@ class AgentState(TypedDict, total=False):
     legal_boundary: dict[str, Any]
     literature_results: list[dict[str, Any]]
     web_results: list[dict[str, Any]]
+    pubmed_agent_answer: str
+    pubmed_agent_model: str
 
     # Оценка релевантности (Corrective RAG)
     is_relevant: bool

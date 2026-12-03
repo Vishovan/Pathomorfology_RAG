@@ -3,6 +3,7 @@ import logging
 import time
 import uuid
 from functools import lru_cache
+from pathlib import Path
 
 from .blocks import Chunk
 from .config import SETTINGS
@@ -20,6 +21,19 @@ EXCLUDE_FROM_LLM = ["doc_id", "chunk_index", "chunk_total", "char_len", "ingeste
 
 @lru_cache(maxsize=1)
 def get_embed_model():
+    if SETTINGS.embed_backend == "ollama":
+        from .ollama_embeddings import OllamaEmbedding
+
+        return OllamaEmbedding(
+            model_name=SETTINGS.embed_model,
+            base_url=SETTINGS.embed_ollama_url,
+            num_ctx=SETTINGS.embed_ollama_context,
+            num_batch=SETTINGS.embed_ollama_token_batch,
+            embed_batch_size=SETTINGS.embed_batch_size,
+        )
+    if SETTINGS.embed_backend != "huggingface":
+        raise ValueError(f"Неизвестный PATHRAG_EMBED_BACKEND: {SETTINGS.embed_backend}")
+
     from llama_index.embeddings.huggingface import HuggingFaceEmbedding
 
     return HuggingFaceEmbedding(
@@ -34,6 +48,10 @@ def get_embed_model():
 def get_client():
     from qdrant_client import QdrantClient
 
+    if SETTINGS.qdrant_snapshot:
+        from .index_snapshot import load_snapshot
+
+        return load_snapshot(Path(SETTINGS.qdrant_snapshot).expanduser())
     if SETTINGS.qdrant_path:
         return QdrantClient(path=SETTINGS.qdrant_path)
     return QdrantClient(url=SETTINGS.qdrant_url, api_key=SETTINGS.qdrant_api_key)

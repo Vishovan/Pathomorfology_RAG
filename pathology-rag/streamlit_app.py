@@ -1,4 +1,5 @@
 """Веб-приложение Pathology RAG: контур управления (Harness), поиск по базе, MCP и трассы JSONL."""
+import html
 import re
 import sys
 from pathlib import Path
@@ -18,6 +19,7 @@ try:
         test_llm_connection,
     )
     from pathrag.harness.panel import render_harness_workspace, render_traces_and_skills
+    from pathrag.retrieval.pubmed_query import PUBLICATION_TYPES
 except ImportError as e:
     st.error(f"Ошибка импорта модулей Pathology RAG: {e}")
     st.stop()
@@ -47,6 +49,7 @@ with st.sidebar:
     section = st.radio(
         "Раздел",
         ["Контур (Harness)", "Справочный поиск", "Калькуляторы (MCP)", "Трассы и скиллы"],
+        key="workspace_section",
         label_visibility="collapsed",
     )
     st.divider()
@@ -136,6 +139,7 @@ with st.sidebar:
             "images": "Микропрепараты (WSI)",
             "legal": "Стандарты ГОСТ",
             "literature": "PubMed / arXiv",
+            "pubmed_agent": "PubMed · агентный поиск",
         }
         chosen_mode = st.radio(
             "Область",
@@ -145,6 +149,16 @@ with st.sidebar:
         )
     else:
         chosen_mode = "auto"
+
+    pubmed_filters = {}
+    if chosen_mode in {"literature", "pubmed_agent"}:
+        pubmed_filters = {
+            key: value for key, value in {
+                "date_from": st.text_input("Опубликовано с", placeholder="ГГГГ-ММ-ДД").strip(),
+                "date_to": st.text_input("Опубликовано по", placeholder="ГГГГ-ММ-ДД").strip(),
+                "publication_type": st.selectbox("Тип публикации PubMed", PUBLICATION_TYPES, index=None),
+            }.items() if value
+        }
 
     st.divider()
     st.caption("Справочно-образовательная система (Non-SaMD). Не является медицинским изделием.")
@@ -197,17 +211,27 @@ def resolve_img_source(img_dict: dict) -> str | None:
 
 
 def render_citations(citations: list[dict]) -> None:
+    def _esc(value: Any) -> str:
+        return html.escape(str(value or ""))
+
+    rows = []
     for i, c in enumerate(citations, 1):
         ref = str(c.get("reference") or "")
         url_m = re.search(r"https?://\S+", ref)
-        url = c.get("url") or (url_m.group(0) if url_m else "")
-        meta = re.sub(r"https?://\S+", "", ref).strip(" ·")
-        line = f"{i}. **{c.get('source', '')}** — {c.get('title', '')}"
-        if meta:
-            line += f" ({meta})"
-        if url and re.match(r"^https?://", str(url), re.IGNORECASE):
-            line += f" · [открыть]({url})"
-        st.markdown(line)
+        url = str(c.get("url") or (url_m.group(0) if url_m else "")).strip()
+        url = _esc(url) if re.fullmatch(r"https?://[^\s<>]+", url, re.I) else ""
+        meta = _esc(re.sub(r"https?://\S+", "", ref).strip(" ·"))
+        identifiers = "".join(f" · {label} {_esc(c[key])}" for key, label in (("doi", "DOI"), ("pmid", "PMID")) if c.get(key))
+        link = f' · <a href="{url}" target="_blank" rel="noopener noreferrer">открыть ↗</a>' if url else ""
+        snippet = f'<div class="cite-meta">{_esc(c["snippet"])}</div>' if c.get("snippet") else ""
+        rows.append(
+            f'<div class="cite"><span class="cite-n">{i}</span><div>'
+            f'<div class="cite-src">{_esc(c.get("source"))}</div>'
+            f'<div class="cite-meta">{_esc(c.get("title"))}{" · " + meta if meta else ""}{identifiers}{link}</div>'
+            f'{snippet}'
+            f'</div></div>'
+        )
+    st.markdown("".join(rows), unsafe_allow_html=True)
 
 
 def render_images(images: list[dict]) -> None:
@@ -291,6 +315,7 @@ if prompt_input:
                     llm_endpoint=custom_endpoint,
                     llm_model=custom_model_name,
                     use_llm=use_llm_flag,
+                    pubmed_filters=pubmed_filters,
                 )
             except Exception as err:
                 result = {
