@@ -34,9 +34,23 @@ def _img_stretch(src: Any, caption: str | None = None) -> None:
 
 st.set_page_config(page_title="Pathology RAG", layout="wide", initial_sidebar_state="expanded")
 
-# Минимум CSS: только ширина контейнера и скрытие служебного футера
+# Минимум CSS: ширина контейнера, скрытие футера и аккуратная подсветка карточек источников
 st.markdown(
-    "<style>#MainMenu, footer {visibility: hidden;} .block-container {max-width: 980px; padding-top: 2rem;}</style>",
+    """
+    <style>
+    #MainMenu, footer {visibility: hidden;}
+    .block-container {max-width: 980px; padding-top: 2rem;}
+    .cite {display: flex; gap: 10px; align-items: flex-start; padding: 10px 12px; margin-bottom: 8px;
+           border: 1px solid #E2E8F0; border-left: 3px solid #0284C7; border-radius: 6px; background: #F8FAFC; font-size: 0.85rem;}
+    .cite:last-child {margin-bottom: 0;}
+    .cite-n {flex: none; min-width: 22px; height: 22px; border-radius: 4px; display: grid; place-items: center;
+             background: #E0F2FE; color: #0369A1; font-size: 0.75rem; font-weight: 600;}
+    .cite-src {color: #0F172A; font-weight: 600;}
+    .cite-meta {color: #475569; font-size: 0.78rem; margin-top: 2px; line-height: 1.45;}
+    .cite a {color: #0284C7; text-decoration: none; font-weight: 500;}
+    .cite a:hover {text-decoration: underline;}
+    </style>
+    """,
     unsafe_allow_html=True,
 )
 
@@ -269,7 +283,7 @@ def render_message(msg: dict) -> None:
 
     citations = msg.get("citations") or []
     if citations:
-        with st.expander(f"Источники ({len(citations)})"):
+        with st.expander(f"Источники ({len(citations)})", expanded=True):
             render_citations(citations)
 
     if msg.get("disclaimer"):

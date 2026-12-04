@@ -110,35 +110,40 @@ def render_harness_workspace(llm_cfg: dict[str, Any]) -> None:
         st.caption("Скиллы (Уровень 1)")
         st.code(", ".join(s["name"] for s in sm.catalog()), language=None)
 
+    if "harness_query" not in st.session_state:
+        st.session_state["harness_query"] = ""
+
     st.caption("Примеры запросов")
     p1, p2, p3 = st.columns(3)
     with p1:
         if st.button("Оценка РМЖ (Nottingham + ИГХ)", use_container_width=True):
-            st.session_state["harness_prefill"] = (
+            st.session_state["harness_query"] = (
                 "Оцени инвазивный РМЖ через скилл breast-cancer-ihc-grading: "
                 "tubules=2, nuclei=3, mitoses=2, ER Allred proportion=5 intensity=3, PR=60%, Ki-67=28%, HER2=2+ (FISH не выполнен)."
             )
     with p2:
         if st.button("Аудит заключения и удаление ПДн", use_container_width=True):
-            st.session_state["harness_prefill"] = (
+            st.session_state["harness_query"] = (
                 "Проверь и обезличь заключение через скилл pathology-report-audit: "
                 "Пациентка: Иванова Анна Петровна, д.р. 12.04.1975, СНИЛС 123-456-789 01, тел. +7 (999) 123-45-67. "
                 "Биоптат молочной железы: инвазивная протоковая карцинома, Nottingham G2, ER 8/8, HER2 2+."
             )
     with p3:
         if st.button("Поиск статей в PubMed", use_container_width=True):
-            st.session_state["harness_prefill"] = (
+            st.session_state["harness_query"] = (
                 "Найди 2 свежие статьи в PubMed по HER2-low breast cancer и кратко резюмируй."
             )
 
-    prefill = st.session_state.pop("harness_prefill", "")
-    query = st.text_area("Запрос", value=prefill, height=90, placeholder="Введите текст запроса...")
+    query = st.text_area("Запрос", key="harness_query", height=90, placeholder="Введите текст запроса...")
 
-    if st.button("Выполнить", type="primary") and query.strip():
-        harness = _make_harness(llm_cfg, int(max_steps))
-        with st.spinner("Выполнение..."):
-            st.session_state["harness_state"] = harness.start(query.strip())
-            st.session_state["harness_max_steps"] = int(max_steps)
+    if st.button("Выполнить", type="primary"):
+        if not query.strip():
+            st.warning("Введите запрос или выберите один из примеров выше.")
+        else:
+            harness = _make_harness(llm_cfg, int(max_steps))
+            with st.spinner("Выполнение..."):
+                st.session_state["harness_state"] = harness.start(query.strip())
+                st.session_state["harness_max_steps"] = int(max_steps)
 
     state: HarnessState | None = st.session_state.get("harness_state")
     if state is None:
