@@ -24,7 +24,7 @@
 \definecolor{codeframe}{RGB}{216,222,228}
 
 \lstset{
-    basicstyle=\ttfamily\small,
+    basicstyle=\ttfamily\footnotesize,
     backgroundcolor=\color{codebg},
     frame=single,
     rulecolor=\color{codeframe},
@@ -35,106 +35,210 @@
     belowskip=6pt
 }
 
-\title{\textbf{Контур управления (Agent Harness) и скиллы\\в проекте Pathomorfology RAG}}
-\author{Практическая работа по архитектуре агентных систем}
+\title{\textbf{Контур управления (Agent Harness), скиллы и локальная оркестрация\\в проекте Pathomorfology RAG}\\[4pt]
+\large Подробный технический доклад с пояснением терминов и архитектуры}
+\author{Pathomorfology RAG · Справочно-образовательная система (Non-SaMD)}
 \date{\today}
 
 \begin{document}
 \sloppy
 \maketitle
+\tableofcontents
+\vspace{8pt}
 
-\section{Назначение и мотивация}
+\section{Постановка задачи: зачем вокруг LLM нужен контур управления}
 
-В медицинской предметной области языковую модель нельзя использовать как автономного исполнителя без внешнего контроля. В проекте \textbf{Pathomorfology RAG} вокруг LLM построен детерминированный контур управления (\textit{Agent Harness}), который отвечает за:
-\begin{itemize}[noitemsep]
-    \item ограничение глубины рассуждений и гарантированное завершение цикла с фиксацией причины остановки;
-    \item строгую валидацию вызовов инструментов по JSON Schema с запретом лишних полей (\texttt{additionalProperties: false}) и отклонением неизвестных имён;
-    \item разграничение прав доступа \texttt{allow / ask / deny} из конфигурационного файла с остановкой цикла на подтверждение человека;
-    \item защиту от утечки персональных данных (152-ФЗ) после каждого чтения внешнего текста и перед записью в журнал;
-    \item пошаговую трассировку в формате JSONL (одна строка на оборот) и просмотр трассы в веб-интерфейсе;
-    \item работу со скиллами по спецификации \texttt{agentskills.io} (уровни раскрытия 1 и 2, изолированный запуск скриптов).
-\end{itemize}
-
-Система носит справочно-образовательный характер (\textit{Non-SaMD}) и не предназначена для постановки клинического диагноза.
-
-\section{Архитектура контура управления (Harness)}
-
-Ядро контура реализовано в пакете \texttt{pathology-rag/src/pathrag/harness/}. Основной цикл исполнения (\texttt{engine.py}) выполняет не более \texttt{max\_steps} оборотов. На каждом шаге результат фиксируется с одной из явных причин остановки (\texttt{stop\_reason}):
-\begin{itemize}[noitemsep]
-    \item \texttt{completed} --- модель сформировала итоговый ответ;
-    \item \texttt{awaiting\_approval} --- цикл остановлен по праву \texttt{ask} до решения пользователя;
-    \item \texttt{max\_steps\_reached} --- исчерпан лимит шагов;
-    \item \texttt{llm\_error} --- сбой обращения к провайдеру языковой модели.
-\end{itemize}
-
-\subsection{Реестр инструментов и валидация схем}
-
-Реестр (\texttt{registry.py}) регистрирует инструменты поиска по корпусу, атласу микропрепаратов, стандартам ГОСТ, клиническим калькуляторам, PubMed и скиллам. При регистрации программно проверяется инвариант: каждая объектная схема обязана содержать \texttt{additionalProperties: false}. Перед выполнением вызова:
+Языковые модели (LLM) хорошо справляются с анализом и синтезом текста, но по своей природе являются вероятностными системами. При прямом подключении LLM к внешним инструментам в медицинской предметной области возникают четыре инженерных риска:
 \begin{enumerate}[noitemsep]
-    \item неизвестный инструмент отклоняется (\texttt{unknown\_tool\_rejected});
-    \item аргументы проверяются валидатором \texttt{Draft202012Validator} --- лишние поля или неверные типы отклоняются (\texttt{schema\_rejected}).
+    \item \textbf{Ошибки в клинических расчётах:} модель может неверно сложить баллы Ноттингемской шкалы, ошибиться с порогом Ki-67 или пропустить обязательное рефлекс-тестирование FISH при пограничном статусе HER2 \texttt{2+}.
+    \item \textbf{Непредсказуемое поведение и зацикливание:} при ошибке инструмента модель может бесконечно повторять вызовы, тратя время и ресурсы.
+    \item \textbf{Неконтролируемые действия и «выдуманные» вызовы:} LLM может попытаться вызвать несуществующий инструмент, передать лишние параметры или выполнить потенциально опасную операцию без ведома пользователя.
+    \item \textbf{Утечка персональных данных (ПДн):} тексты медицинских заключений часто содержат ФИО, СНИЛС, полис ОМС, телефоны и даты рождения. По Федеральному закону №~152-ФЗ такие данные нельзя сохранять в открытых журналах отладки или отправлять во внешние сервисы.
 \end{enumerate}
 
-\subsection{Политика прав доступа (\texttt{allow / ask / deny})}
+Для решения этих задач в проекте \textbf{Pathomorfology RAG} реализован \textbf{Agent Harness (контур управления агентом)} --- детерминированная программная обвязка вокруг LLM, которая задаёт строгие границы исполнения, валидирует каждый вызов, запрашивает подтверждение человека на критичных шагах, очищает данные от ПДн и записывает полный журнал работы.
 
-Права загружаются из файла \texttt{pathology-rag/configs/harness\_permissions.yaml} (политика по умолчанию --- \texttt{default: deny}):
+\textit{Регуляторная оговорка:} система имеет статус \textbf{Non-SaMD} (не является медицинским изделием) и предназначена исключительно для справочно-образовательных и исследовательских целей.
+
+\section{Два архитектурных паттерна: Workflow против Agent}
+
+В современной инженерии ИИ-систем принято чётко разделять два подхода к оркестрации (по классификации Anthropic \textit{«Building Effective Agents»}). В нашем проекте оба паттерна реализованы осознанно и разделены по типу задач:
+
+\begin{center}
+\begin{tabular}{@{}p{3.0cm}p{6.0cm}p{6.0cm}@{}}
+\toprule
+\textbf{Характеристика} & \textbf{Workflow (жёсткий граф)} & \textbf{Agent Harness (агентный цикл)} \\
+\midrule
+Реализация в коде & \texttt{src/pathrag/agent/graph.py} (LangGraph) & \texttt{src/pathrag/harness/engine.py} \\
+Структура & Ациклический граф (DAG) с заранее заданными переходами & Цикл \texttt{while step < max\_steps} (Tool-Use Loop) \\
+Паттерн & \textbf{Routing + Corrective RAG} & \textbf{ReAct / Tool-Use с контролем прав} \\
+Кто управляет шагами & Детерминированный Python-код (роутер и грейдер) & LLM выбирает инструменты; Harness проверяет и ограничивает \\
+Применение & Быстрый справочный поиск (ИГХ, атлас WSI, ГОСТы) & Сложные сценарии: скиллы, расчёты, аудит заключений, PubMed \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\textbf{Почему это важно:}
+\begin{itemize}[noitemsep]
+    \item В разделе \textbf{«Справочный поиск»} используется жёсткий граф (Workflow): детерминированный роутер на регулярных выражениях направляет запрос в нужную ветку (РМЖ, общая патология, WSI, ГОСТ, литература), узел \texttt{grade\_documents} проверяет релевантность найденных фрагментов и при слабом покрытии делает один переход во внешний поиск, после чего модель один раз формирует итоговый текст. Это даёт минимальную задержку и полную предсказуемость.
+    \item В разделе \textbf{«Контур (Harness)»} работает полноценный агентный цикл: модель сама решает, какой скилл прочитать (\texttt{read\_skill}), какой скрипт запустить (\texttt{run\_script}) и достаточно ли данных для финального ответа, а Harness страхует каждый оборот цикла.
+\end{itemize}
+
+\section{Устройство контура управления (Agent Harness)}
+
+Ядро контура расположено в пакете \texttt{pathology-rag/src/pathrag/harness/}. Ниже подробно разобраны все его механизмы.
+
+\subsection{Цикл с лимитом шагов и причинами остановки}
+
+Главный метод \texttt{AgentHarness.\_run\_loop()} (\texttt{engine.py}) работает в цикле \texttt{while state.step < state.max\_steps}. На каждом обороте счётчик \texttt{step} увеличивается на 1, модель получает историю сообщений и описания инструментов, а система фиксирует явную причину остановки (\texttt{stop\_reason}):
+
+\begin{itemize}[noitemsep]
+    \item \texttt{completed} --- штатное завершение: модель не запросила новых инструментов и выдала итоговый ответ.
+    \item \texttt{awaiting\_approval} --- цикл принудительно поставлен на паузу, так как выбранный инструмент имеет право \texttt{ask} и требует подтверждения человека.
+    \item \texttt{max\_steps\_reached} --- сработал предохранитель: достигнут лимит шагов (\texttt{max\_steps}, по умолчанию 6--8). Это исключает бесконечное зацикливание.
+    \item \texttt{llm\_error} --- провайдер языковой модели недоступен, превысил таймаут или вернул ошибку HTTP.
+\end{itemize}
+
+\subsection{Реестр инструментов и строгие схемы (\texttt{additionalProperties: false})}
+
+Все доступные модели функции централизованно описаны в \texttt{ToolRegistry} (\texttt{registry.py}). Для описания входных параметров используется стандарт \textbf{JSON Schema (Draft 2020-12)}.
+
+\textbf{Что такое \texttt{additionalProperties: false} и зачем это нужно?}
+По умолчанию JSON Schema разрешает передавать в объект любые дополнительные поля, не описанные в \texttt{properties}. Языковые модели часто «фантазируют» лишние аргументы (например, добавляют поле \texttt{extra\_param} или \texttt{debug=true}). В нашем реестре при регистрации \textit{каждого} инструмента программно проверяется инвариант: схема обязана содержать \texttt{"additionalProperties": false}.
+
+Перед каждым вызовом выполняются две проверки:
+\begin{enumerate}[noitemsep]
+    \item \textbf{Отклонение неизвестного инструмента:} если модель вызвала имя, которого нет в реестре (например, \texttt{hack\_system}), вызов немедленно отклоняется с решением \texttt{unknown\_tool\_rejected}, событие пишется в трассу, а модель получает структурированное сообщение об ошибке.
+    \item \textbf{Строгая валидация аргументов:} валидатор \texttt{Draft202012Validator} проверяет типы данных, диапазоны значений (например, \texttt{tubules} от 1 до 3), наличие обязательных полей и отсутствие лишних ключей. При нарушении вызов отклоняется с решением \texttt{schema\_rejected}.
+\end{enumerate}
+
+\subsection{Политика прав доступа (\texttt{allow / ask / deny}) и пауза на человеке}
+
+Права доступа вынесены из кода в отдельный конфигурационный файл \texttt{pathology-rag/configs/harness\_permissions.yaml} и загружаются модулем \texttt{permissions.py}. Действует принцип \textbf{«запрещено всё, что явно не разрешено»} (\texttt{default: deny}):
 
 \begin{center}
 \begin{tabular}{@{}p{1.6cm}p{7.6cm}p{5.8cm}@{}}
 \toprule
 \textbf{Право} & \textbf{Инструменты} & \textbf{Поведение контура} \\
 \midrule
-\texttt{allow} & \texttt{search\_corpus}, \texttt{search\_images}, \texttt{search\_gost}, \texttt{nottingham\_calc}, \texttt{ki67\_calc}, \texttt{gleason\_calc}, \texttt{allred\_calc}, \texttt{skill\_catalog}, \texttt{read\_skill} & Выполняется автоматически \\
+\texttt{allow} & \texttt{search\_corpus}, \texttt{search\_images}, \texttt{search\_gost}, \texttt{nottingham\_calc}, \texttt{ki67\_calc}, \texttt{gleason\_calc}, \texttt{allred\_calc}, \texttt{skill\_catalog}, \texttt{read\_skill} & Выполняется автоматически без остановки цикла \\
 \addlinespace
-\texttt{ask} & \texttt{run\_script}, \texttt{search\_pubmed}, \texttt{read\_external\_text} & Пауза цикла; ожидание кнопки «Подтвердить» / «Отклонить» \\
+\texttt{ask} & \texttt{run\_script}, \texttt{search\_pubmed}, \texttt{read\_external\_text} & \textbf{Остановка цикла} (\texttt{awaiting\_approval}); ожидание решения человека \\
 \addlinespace
-\texttt{deny} & \texttt{shell\_exec}, \texttt{delete\_file}, все неуказанные & Вызов отклоняется с записью в трассу \\
+\texttt{deny} & \texttt{shell\_exec}, \texttt{delete\_file}, все неуказанные инструменты & Вызов блокируется; отказ фиксируется в трассе \\
 \bottomrule
 \end{tabular}
 \end{center}
 
-При праве \texttt{ask} состояние сохраняется в \texttt{HarnessState} (\texttt{pending\_approval}), цикл возвращается в интерфейс Streamlit и возобновляется через \texttt{resume(state, approved=True/False)}.
+\textbf{Как работает механизм Human-in-the-Loop (пауза \texttt{ask}):}
+Когда модель запрашивает запуск скрипта (\texttt{run\_script}) или внешний сетевой запрос (\texttt{search\_pubmed}), контур \textit{не вызывает} инструмент. Вместо этого в объекте \texttt{HarnessState} сохраняется структура \texttt{PendingApproval} (номер шага, имя инструмента, аргументы), в JSONL пишется строка со статусом \texttt{awaiting\_approval}, а управление возвращается в веб-интерфейс Streamlit. Пользователь видит точные параметры вызова и нажимает \textbf{«Подтвердить»} или \textbf{«Отклонить»}. После этого вызывается \texttt{harness.resume(state, approved=True/False)}: при подтверждении инструмент выполняется и цикл продолжается, при отказе модели передаётся сообщение об отказе пользователя.
 
-\subsection{Хук защиты персональных данных и трасса JSONL}
+\subsection{Хук после чтения внешнего текста и защита от ПДн (152-ФЗ)}
 
-После каждого чтения внешнего или пользовательского текста (\texttt{search\_pubmed}, \texttt{read\_external\_text}, \texttt{search\_corpus}, \texttt{search\_gost}, \texttt{run\_script}) срабатывает хук \texttt{post\_external\_read\_hook} (\texttt{hooks.py}). Он выявляет и заменяет на маски \texttt{[REDACTED\_*]} следующие категории ПДн: ФИО, СНИЛС, полис ОМС, паспортные данные, номера телефонов, адреса электронной почты, даты рождения и номера историй болезни.
+\textbf{Хук (Hook)} --- это автоматический обработчик-перехватчик, встроенный в фиксированную точку жизненного цикла программы. В нашем контуре реализован \texttt{post\_external\_read\_hook} (\texttt{hooks.py}), который гарантированно срабатывает после каждого чтения внешнего или пользовательского текста (\texttt{search\_pubmed}, \texttt{read\_external\_text}, \texttt{search\_corpus}, \texttt{search\_gost}, \texttt{run\_script}).
 
-Дополнительно логгер \texttt{TraceLogger} (\texttt{trace.py}) прогоняет аргументы и результат через \texttt{redact\_pii} непосредственно перед записью на диск, что гарантирует отсутствие ПДн в файле трассы. Каждому обороту соответствует ровно одна строка JSON в файле \texttt{pathology-rag/data/traces/<run\_id>.jsonl}:
+Хук рекурсивно обходит строки, словари и списки и заменяет персональные данные на типизированные маски:
+\begin{itemize}[noitemsep]
+    \item ФИО пациента $\rightarrow$ \texttt{[REDACTED\_FIO]};
+    \item СНИЛС (11 цифр) $\rightarrow$ \texttt{[REDACTED\_SNILS]};
+    \item Полис ОМС (16 цифр) $\rightarrow$ \texttt{[REDACTED\_OMS]};
+    \item Паспортные данные $\rightarrow$ \texttt{[REDACTED\_PASSPORT]};
+    \item Номер телефона, email, дата рождения, номер истории болезни $\rightarrow$ \texttt{[REDACTED\_PHONE]}, \texttt{[REDACTED\_EMAIL]}, \texttt{[REDACTED\_DOB]}, \texttt{[REDACTED\_CASE\_ID]}.
+\end{itemize}
+
+Дополнительный рубеж защиты встроен непосредственно в \texttt{TraceLogger} (\texttt{trace.py}): перед записью на диск аргументы и результат повторно проходят через \texttt{redact\_pii}. Таким образом, сырые персональные данные физически не могут попасть в файл трассы.
+
+\subsection{Трасса в формате JSONL и её просмотр в интерфейсе}
+
+\textbf{JSONL (JSON Lines)} --- текстовый формат, в котором каждая строка представляет собой самостоятельный валидный JSON-объект. Такой формат удобен для потоковой дозаписи (append-only), машинного анализа и аудита: сбой на одном шаге не повреждает предыдущие записи.
+
+В нашем проекте каждому запуску соответствует файл \texttt{pathology-rag/data/traces/<run\_id>.jsonl}, где \textbf{одна строка соответствует одному обороту цикла} и содержит поля: \texttt{run\_id}, \texttt{timestamp}, \texttt{step} (шаг), \texttt{tool} (инструмент), \texttt{arguments} (аргументы), \texttt{result} (результат), \texttt{decision} (решение политики), \texttt{hook} (отчёт хука ПДн) и \texttt{stop\_reason} (причина остановки):
 
 \begin{lstlisting}
-{"run_id":"run_a1b2c3","step":2,"tool":"run_script",
- "arguments":{"skill_name":"breast-cancer-ihc-grading","script_name":"grade_breast_ihc.py",...},
- "result":{"status":"paused_for_human_approval"},
- "decision":"ask","hook":{"hook":"trace_pii_guard","pii_redacted":false},
+{"run_id":"run_659f8a4bdf","timestamp":"2026-12-03T17:10:48Z","step":2,
+ "tool":"run_script","arguments":{"skill_name":"breast-cancer-ihc-grading",
+ "script_name":"grade_breast_ihc.py","arguments":{"tubules":2,"nuclei":3,"mitoses":2}},
+ "result":{"status":"paused_for_human_approval"},"decision":"ask",
+ "hook":{"hook":"trace_pii_guard","triggered":true,"pii_redacted":false},
  "stop_reason":"awaiting_approval"}
 \end{lstlisting}
 
+В веб-интерфейсе Streamlit (разделы \textbf{«Контур (Harness)»} и \textbf{«Трассы и скиллы»}) реализован просмотр трассы: сводная таблица шагов, раскрывающиеся блоки с аргументами/результатами/хуками, просмотр сырого JSONL и кнопка скачивания файла \texttt{.jsonl}.
+
 \section{Скиллы по спецификации \texttt{agentskills.io}}
 
-В директории \texttt{pathology-rag/skills/} размещены два профильных скилла. Оба содержат YAML-заголовок (\texttt{name}, \texttt{description} с явной границей срабатывания), пошаговый алгоритм, раздел «Нельзя» и проходят проверку официальным валидатором \texttt{skills-ref validate}.
+\textbf{Скилл (Skill)} --- это модульный пакет доменных знаний и детерминированных скриптов, оформленный по открытой спецификации \texttt{agentskills.io}. Он состоит из директории с файлом \texttt{SKILL.md} (YAML-метаданные + пошаговые инструкции + раздел «Нельзя») и поддиректории \texttt{scripts/} для исполняемого кода.
 
-\begin{enumerate}
-    \item \textbf{\texttt{breast-cancer-ihc-grading}} --- оценка инвазивного рака молочной железы. Детерминированный скрипт \texttt{scripts/grade\_breast\_ihc.py} вычисляет балл и градацию по Ноттингемской шкале (G1--G3), статус ER/PR по Allred, категорию индекса Ki-67, статус HER2 (с обязательным флагом рефлекс-тестирования FISH/SISH при \texttt{2+}) и суррогатный молекулярный подтип (St.~Gallen / ASCO-CAP).
-    \item \textbf{\texttt{pathology-report-audit}} --- аудит и обезличивание патоморфологического заключения. Детерминированный скрипт \texttt{scripts/audit\_report.py} маскирует ПДн по 152-ФЗ и проверяет полноту текста по 7 обязательным полям чек-листа CAP/WHO (локализация, гистотип, градация, края резекции, LVI/PNI, pTNM, ИГХ-панель).
+\subsection{Принцип Progressive Disclosure (уровни 1 и 2) и изоляция \texttt{scripts/}}
+
+Чтобы не перегружать контекстное окно языковой модели длинными инструкциями, менеджер скиллов \texttt{SkillManager} (\texttt{skills.py}) реализует прогрессивное раскрытие:
+\begin{enumerate}[noitemsep]
+    \item \textbf{\texttt{scan()}} --- сканирует директорию \texttt{pathology-rag/skills/} и индексирует валидные скиллы.
+    \item \textbf{\texttt{catalog()} (Уровень 1)} --- в системный промпт модели передаются \textit{только} краткие метаданные (\texttt{name}, \texttt{description} с границей срабатывания и список имён скриптов).
+    \item \textbf{\texttt{read\_skill(name)} (Уровень 2)} --- только если задача попадает в границу срабатывания скилла, модель вызывает \texttt{read\_skill} и получает полный текст \texttt{SKILL.md} с шагами и запретами.
+    \item \textbf{\texttt{run\_script(skill\_name, script\_name, arguments)}} --- запускает Python-скрипт в отдельном процессе с таймаутом 15 секунд.
 \end{enumerate}
 
-Менеджер скиллов (\texttt{skills.py}) реализует четыре операции:
+\textbf{Защита от Path Traversal (обхода директорий):} перед запуском скрипта запрещаются символы \texttt{/}, \texttt{\textbackslash} и \texttt{..}, вычисляется канонический путь \texttt{Path.resolve()} и проверяется \texttt{target.relative\_to(scripts\_root)}. Это гарантирует, что скилл может запускать \textit{только} файлы из собственной папки \texttt{scripts/} и не может обратиться ни к файлам ОС, ни к скриптам другого скилла.
+
+\subsection{Два профильных скилла проекта}
+
+Оба скилла проходят проверку официальным валидатором \texttt{skills-ref validate}:
+
+\begin{enumerate}
+    \item \textbf{\texttt{breast-cancer-ihc-grading}} (\texttt{skills/breast-cancer-ihc-grading/SKILL.md} + \texttt{scripts/grade\_breast\_ihc.py}):
+    \begin{itemize}[noitemsep]
+        \item \textit{Граница срабатывания:} применяется только при наличии числовых/категориальных показателей ИГХ и гистологии РМЖ; не применяется к другим опухолям, аудиту текстов или вопросам по ГОСТ.
+        \item \textit{Детерминированный скрипт:} вычисляет балл и градацию Ноттингема (G1--G3, ссылка на Elston \& Ellis, 1991), статус ER/PR по Allred, категорию Ki-67 (\texttt{<14\%}, \texttt{14--20\%}, \texttt{>20\%}), статус HER2 (с обязательным флагом рефлекс-тестирования FISH/SISH при \texttt{2+}) и суррогатный молекулярный подтип (Luminal A-like, Luminal B-like HER2-/HER2+, HER2-enriched, TNBC).
+        \item \textit{Раздел «Нельзя»:} запрещает модели считать баллы в уме, пересказывать код скрипта, выдавать диагноз, включать ПДн и пропускать рекомендацию FISH при HER2 \texttt{2+}.
+    \end{itemize}
+    \item \textbf{\texttt{pathology-report-audit}} (\texttt{skills/pathology-report-audit/SKILL.md} + \texttt{scripts/audit\_report.py}):
+    \begin{itemize}[noitemsep]
+        \item \textit{Граница срабатывания:} применяется только когда передан текст патоморфологического заключения на аудит или обезличивание.
+        \item \textit{Детерминированный скрипт:} маскирует ПДн по 152-ФЗ и оценивает полноту протокола в процентах по 7 полям чек-листа CAP/WHO (локализация, гистотип, градация, края резекции R0/R1/R2, лимфоваскулярная/периневральная инвазия, pTNM, ИГХ-панель).
+        \item \textit{Раздел «Нельзя»:} запрещает цитировать необезличенные ПДн, додумывать отсутствующие гистологические параметры, менять формулировку диагноза и обходить скрипт.
+    \end{itemize}
+\end{enumerate}
+
+\section{Локальная оркестрация через Ollama, MCP и верификация}
+
+\subsection{Работа с локальной Ollama и бесплатными провайдерами}
+
+Модуль \texttt{llm\_orchestrator.py} подключается к языковым моделям через стандартный OpenAI-совместимый протокол \texttt{/v1/chat/completions} с поддержкой \textbf{Tool Calling}. При наличии локального сервера \textbf{Ollama} (\texttt{http://localhost:11434}) приложение автоматически выбирает его по умолчанию и считывает список установленных чат-моделей (исключая embedding-модели):
 \begin{itemize}[noitemsep]
-    \item \texttt{scan()} --- индексация валидных директорий со \texttt{SKILL.md};
-    \item \texttt{catalog()} (уровень 1) --- передача в системный промпт только \texttt{name}, \texttt{description} и списка имён скриптов;
-    \item \texttt{read\_skill(name)} (уровень 2) --- загрузка полного текста \texttt{SKILL.md} по запросу модели;
-    \item \texttt{run\_script(skill\_name, script\_name, arguments)} --- запуск Python-скрипта строго внутри \texttt{<skill>/scripts/}. Попытки обхода пути (\texttt{../}), абсолютные пути и чужие скрипты блокируются проверкой \texttt{Path.relative\_to}.
+    \item \texttt{qwen2.5-coder:14b} (по умолчанию) --- стабильно соблюдает последовательность \texttt{read\_skill} $\rightarrow$ \texttt{run\_script} $\rightarrow$ структурированный отчёт на русском языке;
+    \item \texttt{t-tech/T-pro-it-2.1:q4\_K\_M} (32.8B) --- русскоязычная модель с режимом рассуждений (добавлена очистка тегов \texttt{<think>...</think>} и увеличенный таймаут 240~с);
+    \item \texttt{llama3.1:8b} --- лёгкая модель для быстрого отклика.
 \end{itemize}
 
-\section{Оркестрация LLM и верификация}
+Так как часть локальных моделей возвращает вызов инструмента не в структурированном поле \texttt{tool\_calls}, а как JSON внутри текста ответа, в оркестратор встроен резервный парсер (\texttt{\_extract\_json\_tool\_call}), поддерживающий оба формата. При отсутствии локального сервера доступны бесплатные облачные провайдеры: Groq, Google Gemini, OpenRouter и резервный Free Cloud.
 
-Оркестратор (\texttt{llm\_orchestrator.py}) поддерживает локальный сервер \textbf{Ollama} (выбран по умолчанию при наличии локального сервера; протестирован на \texttt{qwen2.5-coder:14b}, \texttt{llama3.1:8b}, \texttt{t-tech/T-pro-it-2.1:q4\_K\_M}) и бесплатные облачные API (Groq, Google Gemini, OpenRouter, резервный публичный провайдер).
+Дополнительно в системе сохранена полная интеграция с протоколом \textbf{MCP (Model Context Protocol)} по трём транспортам: локальный \texttt{stdio} (Nottingham, Ki-67, H-score), локальный сетевой \texttt{SSE} на порту 8000 (Gleason, FNCLCC, Allred, поиск по корпусу и атласу) и удалённый \texttt{PubMed MCP} с просмотром сырого обмена JSON-RPC 2.0.
 
-Автоматическая проверка качества включает:
-\begin{itemize}[noitemsep]
-    \item валидацию скиллов: \texttt{python -m skills\_ref.cli validate pathology-rag/skills/<name>};
-    \item 57 модульных и интеграционных тестов (\texttt{pytest}), включая проверки лимита шагов, \texttt{additionalProperties: false}, отклонения неизвестных инструментов, паузы и возобновления \texttt{ask}, изоляции \texttt{scripts/} и отсутствия ПДн в JSONL-трассе;
-    \item встроенный просмотрщик трасс, скиллов и прав доступа в интерфейсе Streamlit.
-\end{itemize}
+\subsection{Автоматическая проверка качества}
+
+Работоспособность стенда подтверждена на трёх уровнях:
+\begin{enumerate}[noitemsep]
+    \item \textbf{Валидация спецификации скиллов:} \texttt{python -m skills\_ref.cli validate} возвращает \texttt{Valid skill} для обоих скиллов.
+    \item \textbf{Модульные и интеграционные тесты (\texttt{pytest}):} 57 автотестов, включая проверку лимита шагов, инварианта \texttt{additionalProperties: false}, отклонения неизвестных инструментов, паузы и возобновления \texttt{ask}, защиты от Path Traversal и отсутствия ПДн в файле трассы JSONL.
+    \item \textbf{Живой прогон с локальной Ollama:} подтверждён полный цикл \texttt{read\_skill} (\texttt{allow}) $\rightarrow$ \texttt{run\_script} (\texttt{ask}, пауза) $\rightarrow$ подтверждение человеком $\rightarrow$ детерминированный JSON-расчёт $\rightarrow$ итоговый отчёт.
+\end{enumerate}
+
+\section{Глоссарий ключевых технических терминов}
+
+\begin{description}[style=nextline,leftmargin=0.5cm]
+    \item[Agent Harness (контур управления)] Программная оболочка вокруг LLM, которая управляет циклом вызовов, проверяет схемы и права доступа, запускает хуки безопасности и ведёт журнал (трассу).
+    \item[Workflow (DAG) против Agentic Loop] Workflow --- жёстко заданный разработчиком граф без циклов (в проекте --- LangGraph RAG). Agentic Loop --- цикл, в котором LLM сама выбирает следующий инструмент до выполнения задачи или достижения \texttt{max\_steps}.
+    \item[Tool Calling (вызов инструментов)] Способность LLM вернуть структурированный запрос на выполнение внешней функции (имя инструмента + JSON-аргументы) вместо обычного текста.
+    \item[JSON Schema и \texttt{additionalProperties: false}] Формальное описание допустимой структуры входных аргументов. Флаг \texttt{additionalProperties: false} запрещает передачу любых полей, не объявленных в схеме.
+    \item[Human-in-the-Loop (право \texttt{ask})] Паттерн безопасности, при котором выполнение критичного действия приостанавливается до явного подтверждения человеком.
+    \item[Hook (хук безопасности)] Автоматический перехватчик, срабатывающий в заданной точке цикла (в проекте --- маскирование персональных данных после каждого чтения внешнего текста).
+    \item[PII / ПДн (персональные данные)] Сведения, позволяющие идентифицировать пациента (ФИО, СНИЛС, ОМС, паспорт, телефон, email, дата рождения), подлежащие защите по 152-ФЗ.
+    \item[JSONL (JSON Lines)] Формат журнала, где каждая строка --- отдельный валидный JSON-объект (одна строка на один оборот цикла).
+    \item[Progressive Disclosure (уровни 1 и 2)] Поэтапная загрузка инструкций скиллов: сначала в промпт попадает только краткий каталог (уровень 1), а полный \texttt{SKILL.md} (уровень 2) читается только при необходимости.
+    \item[Path Traversal] Класс уязвимостей, при котором через относительные пути вида \texttt{../} пытаются выйти за пределы разрешённой директории. В \texttt{run\_script} блокируется проверкой \texttt{Path.relative\_to}.
+    \item[MCP (Model Context Protocol) и JSON-RPC 2.0] Открытый стандарт подключения внешних инструментов и источников данных к ИИ-системам поверх обмена JSON-сообщениями (транспорты \texttt{stdio}, \texttt{SSE}, HTTP).
+    \item[Non-SaMD] Регуляторный статус ПО, не являющегося медицинским изделием (Software as a Medical Device): система предназначена для справки и обучения, а не для постановки диагноза.
+\end{description}
 
 \end{document}
